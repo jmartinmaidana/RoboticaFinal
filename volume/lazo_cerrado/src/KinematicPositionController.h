@@ -5,9 +5,11 @@
 #include <tf2/utils.h>
 #include <lazo_abierto/TrajectoryFollower.h>
 #include <geometry_msgs/msg/pose_stamped.hpp>
+#include <geometry_msgs/msg/pose_with_covariance_stamped.hpp>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
 #include "nav_msgs/msg/odometry.hpp"
 #include <fstream>
+#include <string>
 
 class KinematicPositionController : public TrajectoryFollower
 {
@@ -19,29 +21,39 @@ class KinematicPositionController : public TrajectoryFollower
 
     bool control(const rclcpp::Time& t, double& vx, double& vy, double& w);
 
-    //void on_ground_truth(const nav_msgs::msg::Odometry::SharedPtr msg);
-
   private:
 
     tf2_ros::Buffer tfBuffer_;
     tf2_ros::TransformListener transform_listener_;
     rclcpp::Publisher<geometry_msgs::msg::PoseStamped>::SharedPtr expected_position_pub;
     rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr current_pos_sub_;
-    //rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr ground_truth_sub_;
+    rclcpp::Subscription<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr current_ekf_pos_sub_;
+    rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr ground_truth_sub_;
 
     GoalSelectionType goal_selection_;
     
     double fixed_goal_x_;
     double fixed_goal_y_;
     double fixed_goal_a_;
+
+    double kx_ = 0.4;
+    double ky_ = 0.4;
+    double kth_ = 3.0;
+    double lookahead_ = 0.1;
     
     double x = 0.0;
     double y = 0.0;
     double a = 0.0;
+
+    double gt_x = 0.0;
+    double gt_y = 0.0;
+    double gt_theta = 0.0;
     
     // funciones auxiliares
     
     void getCurrentPoseFromOdometry(const nav_msgs::msg::Odometry & msg);
+    void getCurrentPoseFromEKF(const geometry_msgs::msg::PoseWithCovarianceStamped & msg);
+    void on_ground_truth(const nav_msgs::msg::Odometry::SharedPtr msg);
     
     bool getCurrentGoal(const rclcpp::Time& t, double& x, double& y, double& a)
     {
@@ -60,7 +72,7 @@ class KinematicPositionController : public TrajectoryFollower
     void publishCurrentGoal(const rclcpp::Time& t, const double& goal_x, const double& goal_y, const double& goal_a)
     {
       geometry_msgs::msg::PoseStamped expected_pose;
-      expected_pose.header.frame_id = "map";
+      expected_pose.header.frame_id = "odom";
       expected_pose.header.stamp = t;
       expected_pose.pose.position.x = goal_x;
       expected_pose.pose.position.y = goal_y;
@@ -72,7 +84,5 @@ class KinematicPositionController : public TrajectoryFollower
     }
 
     std::ofstream log_pose_;
-
-    //double gt_x, gt_y, gt_theta;
 };
 

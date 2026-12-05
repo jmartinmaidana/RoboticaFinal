@@ -4,16 +4,29 @@ from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 from ament_index_python.packages import get_package_share_directory
 
 def generate_launch_description():
     debug = LaunchConfiguration('debug')
     detector = LaunchConfiguration('detector')
+    kx = LaunchConfiguration('KX')
+    ky = LaunchConfiguration('KY')
+    kth = LaunchConfiguration('KTH')
+    lookahead = LaunchConfiguration('lookahead')
+    feedback_source = LaunchConfiguration('feedback_source')
+    log_path = LaunchConfiguration('path')
 
     return LaunchDescription([
         DeclareLaunchArgument('debug', default_value='true'),
         DeclareLaunchArgument('detector', default_value='true'),
         DeclareLaunchArgument('log_level', default_value='info'),
+        DeclareLaunchArgument('KX', default_value='0.4'),
+        DeclareLaunchArgument('KY', default_value='0.4'),
+        DeclareLaunchArgument('KTH', default_value='3.0'),
+        DeclareLaunchArgument('lookahead', default_value='0.1'),
+        DeclareLaunchArgument('feedback_source', default_value='ekf'),
+        DeclareLaunchArgument('path', default_value='poses_vs_goal_ekf.csv'),
 
         Node(
             package='imu_laser',
@@ -40,7 +53,7 @@ def generate_launch_description():
         ),
 
         Node(
-            package='modelo_omnidireccional',
+            package='ejercicio_1',
             executable='pioneer_odometry_node',
             name='pioneer_odometry',
             output='screen',
@@ -73,6 +86,12 @@ def generate_launch_description():
             output="screen",
             parameters=[
                 {'use_sim_time': True},
+                {"feedback_source": feedback_source},
+                {"KX": ParameterValue(kx, value_type=float)},
+                {"KY": ParameterValue(ky, value_type=float)},
+                {"KTH": ParameterValue(kth, value_type=float)},
+                {"lookahead": ParameterValue(lookahead, value_type=float)},
+                {"path": log_path},
                 {"goal_selection": "PURSUIT_BASED"}, #FIXED_GOAL, PURSUIT_BASED
                 {"fixed_goal_x": float(-2.0)},
                 {"fixed_goal_y": float(-2.0)},

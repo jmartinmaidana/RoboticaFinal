@@ -10,7 +10,28 @@ KinematicPositionController::KinematicPositionController() : TrajectoryFollower(
 
   expected_position_pub = this->create_publisher<geometry_msgs::msg::PoseStamped>("/goal_pose", rclcpp::QoS(10));
 
-  current_pos_sub_ = this->create_subscription<nav_msgs::msg::Odometry>("/robot/odometry", rclcpp::QoS(10), std::bind(&KinematicPositionController::getCurrentPoseFromOdometry, this, std::placeholders::_1));
+  std::string feedback_source = this->declare_parameter("feedback_source", "odometry");
+  if (feedback_source == "ekf")
+  {
+    current_ekf_pos_sub_ = this->create_subscription<geometry_msgs::msg::PoseWithCovarianceStamped>(
+      "/pose", rclcpp::QoS(10),
+      std::bind(&KinematicPositionController::getCurrentPoseFromEKF, this, std::placeholders::_1));
+  }
+  else
+  {
+    current_pos_sub_ = this->create_subscription<nav_msgs::msg::Odometry>(
+      "/robot/odometry", rclcpp::QoS(10),
+      std::bind(&KinematicPositionController::getCurrentPoseFromOdometry, this, std::placeholders::_1));
+  }
+
+  ground_truth_sub_ = this->create_subscription<nav_msgs::msg::Odometry>(
+    "/robot/ground_truth", rclcpp::QoS(10),
+    std::bind(&KinematicPositionController::on_ground_truth, this, std::placeholders::_1));
+
+  kx_ = this->declare_parameter("KX", 0.4);
+  ky_ = this->declare_parameter("KY", 0.4);
+  kth_ = this->declare_parameter("KTH", 3.0);
+  lookahead_ = this->declare_parameter("lookahead", 0.1);
 
   std::string goal_selection = this->declare_parameter("goal_selection", "TIME_BASED");
   fixed_goal_x_ = this->declare_parameter("fixed_goal_x", 3.0);
@@ -26,25 +47,23 @@ KinematicPositionController::KinematicPositionController() : TrajectoryFollower(
   else
     goal_selection_ = TIME_BASED; // default
 
-  //ground_truth_sub_ = this->create_subscription<nav_msgs::msg::Odometry>("/robot/ground_truth", rclcpp::QoS(10), std::bind(&KinematicPositionController::on_ground_truth, this, std::placeholders::_1));
-
-  /*this->declare_parameter("path", std::string("poses_vs_goal.csv"));
-  std::string path;
-  this->get_parameter("path", path);
-
-  log_pose_.open(path);
-  if (log_pose_.is_open()) {
-    //Para guardar las poses reales vs goal
-    log_pose_ << "gt_x,gt_y,gt_theta,goal_x,goal_y,goal_theta,vx,vy,w\n";
-  }*/
+  std::string path = this->declare_parameter("path", "");
+  if (!path.empty())
+  {
+    log_pose_.open(path);
+    if (log_pose_.is_open())
+      log_pose_ << "gt_x,gt_y,gt_theta,goal_x,goal_y,goal_theta,vx,vy,w\n";
+    else
+      RCLCPP_WARN(this->get_logger(), "No se pudo abrir el archivo de log: %s", path.c_str());
+  }
 }
 
-/*void KinematicPositionController::on_ground_truth(const nav_msgs::msg::Odometry::SharedPtr msg){
+void KinematicPositionController::on_ground_truth(const nav_msgs::msg::Odometry::SharedPtr msg)
+{
   gt_x = msg->pose.pose.position.x;
   gt_y = msg->pose.pose.position.y;
-  tf2::Quaternion q(msg->pose.pose.orientation.x, msg->pose.pose.orientation.y, msg->pose.pose.orientation.z, msg->pose.pose.orientation.w);
-  gt_theta = tf2::getYaw(q);
-}*/
+  gt_theta = tf2::getYaw(msg->pose.pose.orientation);
+}
 
 
 double lineal_interp(const rclcpp::Time &t0, const rclcpp::Time &t1, double y0, double y1, const rclcpp::Time &t)
@@ -65,14 +84,19 @@ void KinematicPositionController::getCurrentPoseFromOdometry(const nav_msgs::msg
   a = yaw;
 }
 
+void KinematicPositionController::getCurrentPoseFromEKF(const geometry_msgs::msg::PoseWithCovarianceStamped &pose_msg)
+{
+  x = pose_msg.pose.pose.position.x;
+  y = pose_msg.pose.pose.position.y;
+  a = tf2::getYaw(pose_msg.pose.pose.orientation);
+}
+
 // ORIGINALES
 // #define K_RHO 1
 // #define K_ALPHA 1.5
 // #define K_BETA -0.5
 
-#define KX 0.4
-#define KY 0.4
-#define KTH 3
+// Ganancias configurables por parametro: KX, KY, KTH, lookahead
 
 bool KinematicPositionController::control(const rclcpp::Time &t, double &vx, double& vy, double &w)
 {
@@ -98,17 +122,19 @@ bool KinematicPositionController::control(const rclcpp::Time &t, double &vx, dou
   while(theta < -M_PI) theta += 2*M_PI;
 
 
-  double vx_map = KX * dx;
-  double vy_map = KY * dy;
-  w = KTH * theta;
+  double vx_map = kx_ * dx;
+  double vy_map = ky_ * dy;
+  w = kth_ * theta;
 
   vx = vx_map * cos(current_a) + vy_map * sin(current_a);
   vy = -vx_map * sin(current_a) + vy_map * cos(current_a);
 
-  //Guardamos en el csv las poses 
-  /*log_pose_ << gt_x << "," << gt_y << "," << gt_theta << "," 
-  << goal_x << "," << goal_y << "," << goal_a << "," << vx << "," << vy << "," << w
-  << "\n";*/
+  if (log_pose_.is_open())
+  {
+    log_pose_ << gt_x << "," << gt_y << "," << gt_theta << ","
+              << goal_x << "," << goal_y << "," << goal_a << ","
+              << vx << "," << vy << "," << w << "\n";
+  }
 
   return true;
 }
@@ -128,8 +154,6 @@ bool KinematicPositionController::getPursuitBasedGoal(const rclcpp::Time &t, dou
   // Se obtiene la trayectoria requerida.
   const robmovil_msgs::msg::Trajectory& trajectory = getTrajectory();
 
-  double lookahead = 0.1;
-
   unsigned int wp_it = 0;
 
   for(unsigned int i = 0; i < trajectory.points.size(); i++)
@@ -142,7 +166,7 @@ bool KinematicPositionController::getPursuitBasedGoal(const rclcpp::Time &t, dou
     double wpoint_y = wpoint.transform.translation.y;
     double wpoint_a = tf2::getYaw(wpoint.transform.rotation);
     
-    if(dist2(current_x, current_y, wpoint_x, wpoint_y) < lookahead) {
+    if(dist2(current_x, current_y, wpoint_x, wpoint_y) < lookahead_) {
       wp_it = i;
       break;
     }
@@ -151,7 +175,7 @@ bool KinematicPositionController::getPursuitBasedGoal(const rclcpp::Time &t, dou
 
   for(unsigned int i = wp_it; i < trajectory.points.size(); i++) {
     const robmovil_msgs::msg::TrajectoryPoint& wpoint = trajectory.points[i];
-    if(dist2(current_x, current_y, wpoint.transform.translation.x, wpoint.transform.translation.y) > lookahead) {
+    if(dist2(current_x, current_y, wpoint.transform.translation.x, wpoint.transform.translation.y) > lookahead_) {
       break;
     }
     wp_it = i;

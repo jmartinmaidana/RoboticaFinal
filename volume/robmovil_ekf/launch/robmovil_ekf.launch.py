@@ -40,7 +40,7 @@ def generate_launch_description():
         ),
 
         Node(
-            package='modelo_omnidireccional',
+            package='ejercicio_1',
             executable='pioneer_odometry_node',
             name='pioneer_odometry',
             output='screen',

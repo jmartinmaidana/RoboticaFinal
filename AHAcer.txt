@@ -1,0 +1,32 @@
+Se puede empezar: no queda implementación funcional bloqueante para los 4 puntos del TP. Lo que queda es organizar experimentos, recolectar datos y redactar.
+Implementación: OK
+- Ej1: modelo cinemático + odometría (/robot/odometry, odom→base_link).
+- Ej2: control P + pursuit, KX/KY/KTH/lookahead parametrizados y CSV.
+- Ej3: EKF, landmarks, /pose, TF.
+- Final: EKF + lazo cerrado con feedback_source=ekf y CSV.
+- Build/launch verificados; .rviz original (solo el display RobotModel da error visual, no afecta la simulación).
+Antes de experimentar
+1. Cerrar teleop_twist_keyboard para los runs de lazo cerrado (usalo solo para el experimento manual del EKF).
+2. Guardar resultados en el volumen: lanzá desde /root/ros2_ws/src/robotica o pasá path:=Experimentos/.... Ojo: el localizer escribe ekfPose_vs_gt.csv en el CWD y su path no está expuesto en el launch; movelo después o agregamos un arg ekf_path (opcional).
+3. Para odom vs GT: usá ros2 run lazo_cerrado logger (genera *_poses.log, *_ground-truth.log, *_goals.log).
+4. Para el experimento de velocidades comandadas vs reales (Figuras del informe): el logger actual solo guarda poses; conviene loguear /cmd_vel y el twist de /robot/odometry (script chico o ros2 bag).
+5. RViz: el display RobotModel va a mostrar error; ocultalo/ignoralo. El elipsoide de covarianza, TF, scan y goal se ven igual.
+6. Decidir tuning: la referencia hizo el barrido de K con cuadrado 1x1 (rápido) y el final 2x2. Tu launch actual es 2x2; para el barrido conviene un 1x1.
+Plan de experimentos (resumen)
+1. Cinemática: consignas de velocidad vs reales; odom vs GT (mostrar drift).
+2. Control P: barrido KX/KY/KTH y lookahead, calcular RMSE x/y/θ desde poses_vs_goal_*.csv, tablas y gráficos; justificar 0.4/0.4/3/0.1.
+3. EKF: movimiento manual con velocidades constantes; EKF vs odom vs GT (ekfPose_vs_gt.csv + logger); covarianza.
+4. EKF + lazo cerrado: Final, GT vs goal, comandos; capturas de RViz con elipsoide en distintos tramos; comparar contra solo odometría.
+5. Sistema: nodos/tópicos/mensajes e instrucciones de ejecución.
+6. Conclusiones: resultados, limitaciones y mejoras.
+Desvíos a documentar (no bloqueantes, coinciden con la referencia)
+- Goal/feedback en odom (no map); map→odom es estático.
+- EKF publica odom→base_link_ekf (no map).
+- Comando por /cmd_vel (no /robot/cmd_vel).
+- El EKF arma el mapa desde el primer escaneo (no /posts).
+- La parada corta a <0.3 m del origen (umbral heredado).
+Opcionales de implementación (si querés, los hago)
+- Parametrizar el umbral de parada 0.3 (stop_distance).
+- Exponer ekf_path para el CSV del localizer.
+- Bajar el log INFO del controlador (cx,cy... a 100 Hz) a DEBUG o throttle.
+¿Querés que arme el plan detallado de experimentos (combinaciones exactas de K, comandos y script de métricas/gráficos) o que implemente primero los opcionales?

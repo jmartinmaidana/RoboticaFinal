@@ -7,7 +7,7 @@ def generate_launch_description():
 
         # Pioneer odometry node
         Node(
-            package="modelo_omnidireccional",
+            package="ejercicio_1",
             executable="pioneer_odometry_node",  # check executable name in ROS 2
             name="pioneer_odometry",
             output="screen",

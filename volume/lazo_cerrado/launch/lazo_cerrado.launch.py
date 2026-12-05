@@ -1,12 +1,29 @@
 from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
+    kx = LaunchConfiguration('KX')
+    ky = LaunchConfiguration('KY')
+    kth = LaunchConfiguration('KTH')
+    lookahead = LaunchConfiguration('lookahead')
+    feedback_source = LaunchConfiguration('feedback_source')
+    log_path = LaunchConfiguration('path')
+
     return LaunchDescription([
+        DeclareLaunchArgument('KX', default_value='0.4'),
+        DeclareLaunchArgument('KY', default_value='0.4'),
+        DeclareLaunchArgument('KTH', default_value='3.0'),
+        DeclareLaunchArgument('lookahead', default_value='0.1'),
+        DeclareLaunchArgument('feedback_source', default_value='odometry'),
+        DeclareLaunchArgument('path', default_value='poses_vs_goal.csv'),
+
 
         Node(
-            package="modelo_omnidireccional",
+            package="ejercicio_1",
             executable="pioneer_odometry_node",
             name="pioneer_odometry",
             output="screen",
@@ -20,6 +37,12 @@ def generate_launch_description():
             output="screen",
             parameters=[
                 {'use_sim_time': True},
+                {"feedback_source": feedback_source},
+                {"KX": ParameterValue(kx, value_type=float)},
+                {"KY": ParameterValue(ky, value_type=float)},
+                {"KTH": ParameterValue(kth, value_type=float)},
+                {"lookahead": ParameterValue(lookahead, value_type=float)},
+                {"path": log_path},
                 {"goal_selection": "PURSUIT_BASED"}, #FIXED_GOAL, PURSUIT_BASED
                 {"fixed_goal_x": float(-2.0)},
                 {"fixed_goal_y": float(-2.0)},
