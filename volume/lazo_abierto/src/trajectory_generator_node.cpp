@@ -55,7 +55,7 @@ int main(int argc, char **argv)
   else if (trajectory_type == "spline")
   {
 
-    std::vector<double> spline_waypoints_data = trajectory_generator_node->declare_parameter<std::vector<double>>("spline_waypoints", {});
+    std::vector<double> spline_waypoints_data = trajectory_generator_node->declare_parameter<std::vector<double>>("spline_waypoints", std::vector<double>{});
 
     if (spline_waypoints_data.size() == 0 || spline_waypoints_data.size() % 4 != 0)
     {

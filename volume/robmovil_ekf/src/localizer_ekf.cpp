@@ -58,7 +58,7 @@ void robmovil_ekf::LocalizerEKF::set_delta_t(double delta)
  *  del landmark perteneciente al mapa con el que la nueva medicion debera compararse */
 bool robmovil_ekf::LocalizerEKF::set_measure(const Vector& new_measure_z)
 {
-  RCLCPP_INFO(rclcpp::get_logger("robmovil_ekf"), "New measure (polar): %d", new_measure_z);
+  RCLCPP_INFO(rclcpp::get_logger("robmovil_ekf"), "New measure (polar): (%f, %f)", new_measure_z(1), new_measure_z(2));
 
   /* Convertir medicion actual a landmark, en representation cartesiana y en referencia al mundo
    * (lugar en el momento en que comenzo el sistema) */
@@ -134,7 +134,12 @@ void robmovil_ekf::LocalizerEKF::makeA(void)
   A(1,3) = delta_t * (-vx * sin(theta_0) - vy * cos(theta_0));
   A(2,3) = delta_t * ( vx * cos(theta_0) - vy * sin(theta_0));
 
-  RCLCPP_INFO(rclcpp::get_logger("robmovil_ekf"), "A: %d", A);
+  RCLCPP_INFO(
+    rclcpp::get_logger("robmovil_ekf"),
+    "A: [ %f, %f, %f, %f, %f, %f, %f, %f, %f ]",
+    A(1,1), A(1,2), A(1,3),
+    A(2,1), A(2,2), A(2,3),
+    A(3,1), A(3,2), A(3,3));
 }
 
 
@@ -212,7 +217,11 @@ void robmovil_ekf::LocalizerEKF::makeH(void)
     H(2,2) = -diff_robot_landmark.getX() / (pow(diff_robot_landmark.getX(),2) + pow(diff_robot_landmark.getY(),2) );
   }
 
-  RCLCPP_INFO(rclcpp::get_logger("robmovil_ekf"), "H: %d", H);
+  RCLCPP_INFO(
+    rclcpp::get_logger("robmovil_ekf"),
+    "H: [ %f, %f, %f, %f, %f, %f ]",
+    H(1,1), H(1,2), H(1,3),
+    H(2,1), H(2,2), H(2,3));
 }
 
 /** Jacobiano de H respecto de v **/
@@ -225,7 +234,10 @@ void robmovil_ekf::LocalizerEKF::makeBaseV(void)
   V(2,1) = 0;
   V(2,2) = 1;
   
-  RCLCPP_INFO(rclcpp::get_logger("robmovil_ekf"), "V: %d", V);
+  RCLCPP_INFO(
+    rclcpp::get_logger("robmovil_ekf"),
+    "V: [ %f, %f, %f, %f ]",
+    V(1,1), V(1,2), V(2,1), V(2,2));
 }
 
 /** Covarianza de v **/
@@ -236,7 +248,10 @@ void robmovil_ekf::LocalizerEKF::makeBaseR()
   R(2,1) = 0;
   R(2,2) = 0.00007615435; // Var(phi) = (0.5 * pi / 180)^2 (desvio de 0.5 grados)
   
-  RCLCPP_INFO(rclcpp::get_logger("robmovil_ekf"), "R: %d", R);
+  RCLCPP_INFO(
+    rclcpp::get_logger("robmovil_ekf"),
+    "R: [ %f, %f, %f, %f ]",
+    R(1,1), R(1,2), R(2,1), R(2,2));
 }
 
 /** Modelo de movimiento o proceso: x_t = f(x_t-1, u_t-1).
@@ -261,17 +276,12 @@ void robmovil_ekf::LocalizerEKF::makeProcess(void)
   x(3) = angles::normalize_angle(theta + omega * delta_t);
    
 
-  RCLCPP_INFO(rclcpp::get_logger("robmovil_ekf"), "Process model: X_t-1: %d, X_t: %d, delta_t: %d", x_old, x, delta_t);
-
-  
-  //RCLCPP_INFO(
-  //  rclcpp::get_logger("robmovil_ekf"),
-  //  " !!!! Process model: X_t-1 = (%f, %f, %f), X_t = (%f, %f, %f), delta_t = %f",
-  //  x_old(1), x_old(2), x_old(3),
-  //  x(1),     x(2),     x(3),
-  //  delta_t
-  //);
- 
+  RCLCPP_INFO(
+    rclcpp::get_logger("robmovil_ekf"),
+    "Process model: X_t-1 = (%f, %f, %f), X_t = (%f, %f, %f), delta_t = %f",
+    x_old(1), x_old(2), x_old(3),
+    x(1), x(2), x(3),
+    delta_t);
 }
 
 /** Modelo de sensado: z_t = h(x_t).
@@ -282,7 +292,7 @@ void robmovil_ekf::LocalizerEKF::makeMeasure(void)
 {
   z = landmark2measure(correspondence_landmark);
   
-  RCLCPP_INFO(rclcpp::get_logger("robmovil_ekf"), "Expected measure: %d", z);
+  RCLCPP_INFO(rclcpp::get_logger("robmovil_ekf"), "Expected measure: (%f, %f)", z(1), z(2));
 }
 
 /** Recibe una medicion de landmark reciente con respecto al origen del mapa (lugar en que comenzo el sistema)

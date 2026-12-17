@@ -14,27 +14,16 @@ Overleaf.
 
 ## Figuras
 
-`scripts/plot_metrics.py` genera las figuras en `figuras/` a partir de los CSV
-de `volume/Experimentos/`. Los nombres previstos son:
+`scripts/plot_metrics.py` genera las figuras E1 en `figuras/` a partir de
+`volume/Experimentos/E1_velocidades/state.csv`:
 
-- `cinematica_cmd_vs_real.pdf` (E1: consignas vs velocidades medidas)
-- `odom_vs_gt.pdf` (E1: trayectoria y error, figura combinada)
-- `odom_vs_gt_trayectoria.pdf`, `odom_vs_gt_error.pdf` (E1: versiones separadas)
-- `control_K_trayectorias.pdf`, `control_K_rmse.pdf` (E2: barrido de K)
-- `control_K06_comandos.pdf` (E2: comandos de la configuración elegida)
-- `control_trayectoria.pdf`, `control_error.pdf` (E2: corrida final 2x2)
-- `control_velocidades.pdf` (E2: comandos del caso base/mejor caso)
-- `ekf_vs_odom_vs_gt.pdf`, `ekf_error.pdf`, `ekf_covarianza.pdf` (E3)
-- `final_trayectoria.pdf`, `final_comandos.pdf`, `final_error.pdf` (E3b)
+- `cinematica_cmd_vs_real.pdf` (consignas vs velocidades medidas)
+- `odom_vs_gt.pdf` (trayectoria y error, figura combinada)
+- `odom_vs_gt_trayectoria.pdf`, `odom_vs_gt_error.pdf` (versiones separadas)
 
-Las capturas de RViz se guardan a mano en `figuras/rviz_cov_*.png`.
-
-El script también escribe `metricas/barrido_K.csv` (una fila por corrida del
-barrido, con RMSE de $x$, $y$, posición y orientación, error al objetivo activo,
-error de pose final al origen y duración de la ventana activa) y
-`metricas/metrics.json`
-(resumen de E1, E2 final, E3 y E3b). Esos archivos son la fuente para completar
-las tablas `tab:barridoK`, `tab:ekf` y `tab:final`.
+El script escribe `metricas/metrics.json` con el resumen E1 (ventana de
+comandos no nulos, error de posición, errores por eje y orientación, y
+segmentos de comando). Es la fuente de las métricas de la Sección 2.
 
 Para E1 el script recorta automáticamente la ventana con comandos no nulos
 (actualmente $t=42.9$ a $65.85$ s) y usa la velocidad odométrica de los encoders
@@ -43,31 +32,15 @@ porque no resultó consistente; la pose GT sí se usa para el error de odometrí
 
 ## Placeholders
 
-En `informe.tex`:
-
-- `\pendiente{...}` marca un dato faltante en rojo. Buscar `\pendiente` y
-  reemplazar por el valor o el texto definitivo.
-- `\placeholderfig{label}{descripción}{caption}` dibuja un recuadro rojo.
-  Cuando exista la figura, reemplazar el bloque por:
-
-  ```latex
-  \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.8\linewidth]{figuras/NOMBRE.pdf}
-    \caption{...}
-    \label{fig:...}
-  \end{figure}
-  ```
+En `informe.tex`, `\pendiente{...}` marca un dato faltante en rojo (por ejemplo,
+autor, email y fecha). Buscar `\pendiente` y reemplazar por el valor o el texto
+definitivo.
 
 ## Checklist de datos faltantes
 
-- [ ] Autor, email, institución y fecha de entrega.
 - [x] E1: CSV de consignas de velocidad y de odometría vs GT; figuras y métricas.
-- [x] E2: 11 corridas del barrido 1x1; tabla de RMSE y figuras.
-- [ ] E2: corrida final 2x2 con las constantes elegidas.
-- [ ] E3: movimiento manual, EKF vs odometría vs GT, covarianza y métricas.
-- [ ] E3b: corrida final EKF + lazo cerrado, comandos, errores y capturas de RViz.
-- [ ] Tablas `tab:barridoK`, `tab:ekf` y `tab:final` completas.
+- [ ] Completar autor, email, institución y fecha de entrega.
+- [ ] Completar el resto del informe.
 - [ ] Referencias revisadas y completas.
 - [ ] Excluir `Carpeta a entregar/` de la entrega.
 
@@ -76,14 +49,7 @@ En `informe.tex`:
 ```
 volume/Experimentos/
   E1_velocidades/state.csv
-  E2_final_odom/state.csv
-  E3_ekf_manual/state.csv
-  E3b_final_ekf/state.csv
-  E3b_final_ekf/poses_vs_goal_ekf.csv
-  sweep_1x1/KX0.4_KY0.4_KTH3.0_L0.1/state.csv
-  ...
 ```
 
-El CSV de `state_logger.py` tiene una fila por muestra con tiempo, comando,
-goal, odometría, ground-truth, pose del EKF y covarianza. Es la fuente principal
-de las figuras.
+El CSV de `state_logger.py` tiene una fila por muestra (tiempo, comando, goal,
+odometría y ground-truth). Para E1 es la fuente de las figuras y métricas.
