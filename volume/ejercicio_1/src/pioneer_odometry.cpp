@@ -33,8 +33,8 @@ PioneerOdometry::PioneerOdometry() : Node("pioneer_odometry"), x_(0), y_(0), the
   //   log_pose_ << "gt_x,gt_y,gt_theta,x,y,theta\n";
   // }
 
-  // Nos suscribimos a los comandos de velocidad en el tópico "/robot/../cmd_vel" de tipo geometry_msgs::Twist
-  twist_sub_ = this->create_subscription<geometry_msgs::msg::Twist>("/cmd_vel", rclcpp::QoS(10), std::bind(&PioneerOdometry::on_velocity_cmd, this, std::placeholders::_1));
+  // Nos suscribimos a los comandos de velocidad en el tópico "/robot/cmd_vel" de tipo geometry_msgs::Twist
+  twist_sub_ = this->create_subscription<geometry_msgs::msg::Twist>("/robot/cmd_vel", rclcpp::QoS(10), std::bind(&PioneerOdometry::on_velocity_cmd, this, std::placeholders::_1));
 
   vel_pub_front_left_ = this->create_publisher<std_msgs::msg::Float64>("/robot/front_left_wheel/cmd_vel", rclcpp::QoS(10));
   vel_pub_front_right_ = this->create_publisher<std_msgs::msg::Float64>("/robot/front_right_wheel/cmd_vel", rclcpp::QoS(10));

@@ -1,0 +1,7 @@
+En el siguiente informe abordaremos y presentaremos la adaptación de nuestro controlador original para un robot diferencial hacia un modelo con desplazamiento holonómico, tomando como base el modelo propuesto por Taheri et al. (2015).
+
+En primer lugar, extraeremos la información necesaria para establecer el modelo cinemático que represente las particularidades de esta plataforma. Hecho esto, evaluaremos la correcta adaptación a dicho modelo junto con la implementación de una estimación odométrica de la pose y la velocidad a partir de los encoders del robot simulado, contrastando los resultados con la pose real.
+
+Posteriormente, utilizaremos la pose odométrica como realimentación de un controlador proporcional por grado de libertad, con waypoints y selección del objetivo por persecución, para seguir trayectorias objetivo.
+
+Finalmente, buscaremos sumar mayor robustez al sistema fusionando la odometría con observaciones de landmarks (postes) del entorno detectadas por un sensor LiDAR mediante un filtro de Kalman extendido (EKF), y evaluaremos si esa estimación permite mejorar la pose utilizada como realimentación del lazo cerrado.

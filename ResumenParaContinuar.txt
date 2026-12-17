@@ -9,7 +9,7 @@ Antes de experimentar
 1. Cerrar teleop_twist_keyboard para los runs de lazo cerrado (usalo solo para el experimento manual del EKF).
 2. Guardar resultados en el volumen: lanzá desde /root/ros2_ws/src/robotica o pasá path:=Experimentos/.... Ojo: el localizer escribe ekfPose_vs_gt.csv en el CWD y su path no está expuesto en el launch; movelo después o agregamos un arg ekf_path (opcional).
 3. Para odom vs GT: usá ros2 run lazo_cerrado logger (genera *_poses.log, *_ground-truth.log, *_goals.log).
-4. Para el experimento de velocidades comandadas vs reales (Figuras del informe): el logger actual solo guarda poses; conviene loguear /cmd_vel y el twist de /robot/odometry (script chico o ros2 bag).
+4. Para el experimento de velocidades comandadas vs reales (Figuras del informe): el logger actual solo guarda poses; conviene loguear /robot/cmd_vel y el twist de /robot/odometry (script chico o ros2 bag).
 5. RViz: el display RobotModel va a mostrar error; ocultalo/ignoralo. El elipsoide de covarianza, TF, scan y goal se ven igual.
 6. Decidir tuning: la referencia hizo el barrido de K con cuadrado 1x1 (rápido) y el final 2x2. Tu launch actual es 2x2; para el barrido conviene un 1x1.
 Plan de experimentos (resumen)
@@ -22,7 +22,6 @@ Plan de experimentos (resumen)
 Desvíos a documentar (no bloqueantes, coinciden con la referencia)
 - Goal/feedback en odom (no map); map→odom es estático.
 - EKF publica odom→base_link_ekf (no map).
-- Comando por /cmd_vel (no /robot/cmd_vel).
 - El EKF arma el mapa desde el primer escaneo (no /posts).
 - La parada corta a <0.3 m del origen (umbral heredado).
 Opcionales de implementación (si querés, los hago)
