@@ -81,7 +81,7 @@ void robmovil_ekf::LandmarkDetector::on_laser_scan(const sensor_msgs::msg::Laser
   for (int i = 0; i < cartesian.size() - 1; i++)
   {
 
-    /* COMPLETAR: Acumular, de manera secuencial, mediciones cercanas (distancia euclidea) */
+    /* COMPLETAR: Acumular, de manera secuencial, mediciones cercanas (distancia euclidiana) */
 
     landmark_points.push_back(cartesian[i]);
 

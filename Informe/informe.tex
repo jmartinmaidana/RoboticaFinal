@@ -11,6 +11,7 @@
 \usepackage[spanish,es-tabla]{babel}
 \usepackage{amsmath,amssymb,bm}
 \usepackage{siunitx}
+\usepackage{comment}
 \sisetup{output-decimal-marker={.},per-mode=symbol}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -21,8 +22,10 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc,babel}
 \usepackage{caption}
+\captionsetup[table]{position=bottom}
 \usepackage{subcaption}
 \usepackage{float}
+\usepackage{placeins}
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{fancyhdr}
@@ -41,7 +44,7 @@
 \renewcommand{\headrulewidth}{0.4pt}
 
 \newcommand{\pendiente}[1]{\textcolor{red}{\textbf{[COMPLETAR: #1]}}}
-\newcommand{\wrap}{\operatorname{wrap}}
+\newcommand{\normalizaAngulo}[1]{\operatorname{normaliza}_{(-\pi,\pi]}\left(#1\right)}
 \newcommand{\R}{R}
 \newcommand{\W}{\omega}
 \newcommand{\placeholderfig}[3]{%
@@ -55,16 +58,113 @@
   \end{figure}
 }
 
-\title{\textbf{Seguimiento de trayectoria a lazo cerrado basado en EKF\\
-para un robot omnidireccional}}
-\author{%
-  \pendiente{Nombre y apellido}\\[2mm]
-  \small \pendiente{email / legajo}\\[1mm]
-  \small Rob\'otica M\'ovil
-}
-\date{2\textsuperscript{do} cuatrimestre 2025\\ \pendiente{Fecha de entrega}}
+% Formato de carátula basado en caratula.sty del DC (versión v0.3)
+\let\Materia\relax
+\let\Submateria\relax
+\let\Titulo\relax
+\let\Subtitulo\relax
+\let\Grupo\relax
+\let\Fecha\relax
+\let\Logoimagefile\relax
+\def\materia#1{\def\Materia{#1}}
+\def\submateria#1{\def\Submateria{#1}}
+\def\titulo#1{\def\Titulo{#1}}
+\def\subtitulo#1{\def\Subtitulo{#1}}
+\def\grupo#1{\def\Grupo{#1}}
+\def\fecha#1{\def\Fecha{#1}}
+\def\logoimagefile#1{\def\Logoimagefile{#1}}
+\newtoks\intlist\intlist={}
+\def\integrante#1#2#3{\intlist=\expandafter{\the\intlist
+    \rule{0pt}{1.2em}#1&#2&\tt #3\\[0.2em]}}
+\def\tablaints{%
+    \begin{tabular}[t]{| l @{\hspace{4ex}} c @{\hspace{4ex}} l|}
+        \hline
+        \multicolumn{1}{|c}{\rule{0pt}{1.2em} Integrante} & LU &  \multicolumn{1}{c|}{Correo electr\'onico} \\[0.2em]
+        \hline \hline
+        \the\intlist
+        \hline
+    \end{tabular}}
+\def\se{\let\ifsetuperror\iftrue}
+\def\ifsetuperror{%
+    \let\ifsetuperror\iffalse
+    \ifx\Materia\relax\se\errhelp={Te olvidaste de proveer una \materia{}.}\fi
+    \ifx\Titulo\relax\se\errhelp={Te olvidaste de proveer un \titulo{}.}\fi
+    \edef\mlist{\the\intlist}\ifx\mlist\empty\se%
+    \errhelp={Tenes que proveer al menos un \integrante{nombre}{lu}{email}.}\fi
+    \expandafter\ifsetuperror}
+\def\maketitletxt{%
+    \ifsetuperror\errmessage{Faltan datos de la caratula!}\fi
+    \thispagestyle{empty}
+    \begin{center}
+    \vspace*{\stretch{2}}
+    {\LARGE\textbf{\Materia}}\\[1em]
+    \ifx\Submateria\relax\else{\Large \Submateria}\\[0.5em]\fi
+    \par\vspace{\stretch{1}}
+    {\large Departamento de Computaci\'on}\\[0.5em]
+    {\large Facultad de Ciencias Exactas y Naturales}\\[0.5em]
+    {\large Universidad de Buenos Aires}
+    \par\vspace{\stretch{3}}
+    {\Large \textbf{\Titulo}}\\[0.8em]
+    {\Large \Subtitulo}
+    \par\vspace{\stretch{3}}
+    \ifx\Grupo\relax\else\textbf{\Grupo}\par\bigskip\fi
+    \tablaints
+    \end{center}
+    \vspace*{\stretch{3}}
+    \newpage}
+\def\maketitlegraf{%
+    \ifsetuperror\errmessage{Faltan datos de la caratula!}\fi
+%
+    \thispagestyle{empty}
+
+    \ifx\Logoimagefile\relax\else\includegraphics{\Logoimagefile}\fi\hfill \includegraphics{img/logodc.jpg}
+
+    \vspace*{.12 \textheight}
+
+    \noindent \textbf{\huge \Titulo}  \medskip \\
+    \ifx\Subtitulo\relax\else\noindent\textbf{\large \Subtitulo} \\ \fi%
+    \noindent \rule{\textwidth}{1 pt}
+
+    {\noindent\large\Fecha \hspace*\fill \Materia} \\
+    \ifx\Submateria\relax\else{\noindent \hspace*\fill \Submateria}\fi%
+
+    \medskip%
+    \begin{center}
+        \ifx\Grupo\relax\else\textbf{\Grupo}\par\bigskip\fi
+        \tablaints
+    \end{center}%
+    \vfill%
+%
+    \begin{minipage}[t]{\textwidth}
+        \begin{minipage}[t]{.55 \textwidth}
+            \includegraphics{img/logouba.jpg}
+        \end{minipage}%%
+        \begin{minipage}[b]{.50 \textwidth}
+            \textbf{\textsf{Facultad de Ciencias Exactas y Naturales}} \\
+            \textsf{Universidad de Buenos Aires} \\
+            {\scriptsize %
+            Ciudad Universitaria - (Pabell\'on I/Planta Baja) \\
+                Intendente G\"uiraldes 2160 - C1428EGA \\
+            Ciudad Aut\'onoma de Buenos Aires - Rep. Argentina \\
+                Tel/Fax: (54 11) 4576-3359 \\
+            http://www.fcen.uba.ar \\
+            }
+        \end{minipage}
+    \end{minipage}%
+%
+    \newpage}
+\def\maketitle{\maketitlegraf}
 
 \begin{document}
+
+\thispagestyle{empty}
+\materia{Rob\'otica M\'ovil}
+\submateria{2\textsuperscript{do} cuatrimestre 2025}
+\titulo{Trabajo práctico final Robótica Móvil}
+\subtitulo{Trabajo Pr\'actico Final}
+\fecha{\pendiente{Fecha de entrega}}
+\integrante{Fidel Urrutia}{1004/21}{fidelurru00@gmail.com}
+\integrante{Juan Mart\'in Maidana}{674/21}{martinmai98@gmail.com}
 
 \maketitle
 
@@ -75,10 +175,13 @@ para un robot omnidireccional}}
 \section{Introducci\'on}
 % ===========================================================================
 
-En el siguiente informe abordaremos y presentaremos la adaptaci\'on de nuestro
-controlador original para un robot diferencial hacia un modelo con
-desplazamiento holon\'omico, tomando como base el propuesto por Taheri
-et al. \cite{mecanum2015}.
+En el presente Trabajo Pr\'actico Final abordamos y presentamos
+la adaptaci\'on de nuestro controlador para un robot diferencial hacia un modelo
+con desplazamiento holon\'omico, tomando como base el propuesto por Taheri
+et al.~\cite{mecanum2015}.
+
+Todo esto motivado por la idea de que un robot holonómico permite realizar tareas con mayor precisión y seguir trayectorias de mayor complejidad que uno diferencial fundamentalmente debido a que las plataformas omnidireccionales (u holonómicas) pueden moverse en
+cualquier dirección del plano sin cambiar antes su orientación.
 
 En primer lugar, extraeremos la informaci\'on necesaria para establecer el
 modelo cinem\'atico que represente las particularidades de esta plataforma.
@@ -87,21 +190,15 @@ implementaci\'on de una estimaci\'on odom\'etrica de la pose y la velocidad a
 partir de los encoders del robot simulado, contrastando los resultados con la
 pose real.
 
-Posteriormente, utilizaremos la pose odom\'etrica como realimentaci\'on de un
+Posteriormente, utilizaremos la pose odom\'etrica como retroalimentaci\'on de un
 controlador proporcional por grado de libertad, con \emph{waypoints} y
 selecci\'on del objetivo por persecuci\'on, para seguir trayectorias objetivo.
 
 Finalmente, buscaremos sumar mayor robustez al sistema fusionando la
 odometr\'ia con observaciones de \emph{landmarks} (postes) del entorno
 detectadas por un sensor LiDAR mediante un filtro de Kalman extendido (EKF), y
-utilizaremos esa estimaci\'on refinada como realimentaci\'on del lazo cerrado.
+utilizaremos esa estimaci\'on como retroalimentaci\'on del lazo cerrado.
 
-El resto del informe se organiza de la siguiente manera. Primero se describe
-la plataforma y el modelo cinem\'atico. Luego se presenta el controlador y el
-seguimiento de trayectorias. A continuaci\'on se detalla el detector de
-\emph{landmarks} y el EKF, y se describe el sistema completo con localizaci\'on
-basada en EKF. Finalmente se documenta la implementaci\'on y las instrucciones
-de ejecuci\'on, y se presentan las conclusiones y las mejoras posibles.
 
 % ===========================================================================
 \section{Modelo cinem\'atico}\label{sec:cinematica}
@@ -121,9 +218,6 @@ de comando de cada rueda.
 
 \begin{table}[htbp]
   \centering
-  \caption{Par\'ametros de la plataforma utilizados en el modelo cinem\'atico.
-  Se indica el nombre con que cada par\'ametro aparece en el c\'odigo.}
-  \label{tab:parametros}
   \begin{tabular}{@{}lllc@{}}
     \toprule
     Par\'ametro & S\'imbolo & Nombre en c\'odigo & Valor \\
@@ -133,6 +227,9 @@ de comando de cada rueda.
     Resoluci\'on del encoder & $N$ & \texttt{ENCODER\_TICKS} & 500 ticks/rev \\
     \bottomrule
   \end{tabular}
+  \caption{Par\'ametros de la plataforma utilizados en el modelo cinem\'atico.
+  Se indica el nombre con que cada par\'ametro aparece en el c\'odigo.}
+  \label{tab:parametros}
 \end{table}
 
 En el modelo del art\'iculo \cite{mecanum2015}, el coeficiente que multiplica a
@@ -142,23 +239,6 @@ $l_x+l_y=\SI{0.35}{\metre}$, valor que en el c\'odigo se denomina
 \texttt{WHEEL\_BASELINE}; por eso en las ecuaciones
 \eqref{eq:cinematica_inversa} y \eqref{eq:directa_w} se usa el s\'imbolo $L$ con
 ese significado.
-
-\begin{figure}[htbp]
-  \centering
-  \begin{tikzpicture}[scale=0.9,>=Stealth]
-    \draw[thick,rounded corners=3pt,fill=gray!10] (-2,-1.5) rectangle (2,1.5);
-    \foreach \x/\y/\name in {-1.55/1.15/FL, 1.55/1.15/FR, -1.55/-1.15/RL, 1.55/-1.15/RR}{
-      \draw[thick,fill=black!70] (\x-0.38,\y-0.13) rectangle (\x+0.38,\y+0.13);
-      \node[font=\small] at (\x,\y+0.38) {\name};
-    }
-    \draw[->,thick,blue] (0,0) -- (1,0) node[below] {$x_R$};
-    \draw[->,thick,blue] (0,0) -- (0,1) node[left] {$y_R$};
-    \node[font=\small] at (0,-1.9) {Base de \SI{350}{\milli\metre} $\times$ \SI{350}{\milli\metre}};
-  \end{tikzpicture}
-  \caption{Esquema de la plataforma y de los marcos de referencia del robot.
-  La figura es ilustrativa y no respeta la escala exacta de las ruedas.}
-  \label{fig:plataforma}
-\end{figure}
 
 \subsection{Cinem\'atica inversa}
 
@@ -204,10 +284,10 @@ publica las consignas de cada rueda a trav\'es de los siguientes t\'opicos:
   \item \texttt{/robot/cmd\_vel} (\texttt{geometry\_msgs/msg/Twist},
         suscripci\'on): comando de velocidad
         $\bm{u} = [v_x,\; v_y,\; \W]^\top$ expresado en el marco del robot.
-  \item \texttt{/robot/front\_left\_wheel/cmd\_vel},
-        \texttt{/robot/front\_right\_wheel/cmd\_vel},
-        \texttt{/robot/rear\_left\_wheel/cmd\_vel} y
-        \texttt{/robot/rear\_right\_wheel/cmd\_vel}
+  \item \texttt{/robot/\allowbreak front\_left\_wheel/\allowbreak cmd\_vel},
+        \texttt{/robot/\allowbreak front\_right\_wheel/\allowbreak cmd\_vel}, \\ 
+        \texttt{/robot/\allowbreak rear\_left\_wheel/\allowbreak cmd\_vel} y
+        \texttt{/robot/\allowbreak rear\_right\_wheel/\allowbreak cmd\_vel} \\ 
         (\texttt{std\_msgs/msg/Float64}, publicaci\'on): velocidad angular
         objetivo de cada rueda (FL, FR, RL y RR, respectivamente), en
         \si{\radian\per\second}.
@@ -226,7 +306,7 @@ $\bm{p} = [x,\; y,\; \theta]^\top$ del robot en el marco inercial
 \texttt{odom} (odometr\'ia). El abordaje consiste en tres pasos: calcular la
 velocidad angular de cada rueda a partir de la variaci\'on de ticks, aplicar la
 matriz inversa de \eqref{eq:cinematica_inversa} para obtener las velocidades
-del robot e integrar los desplazamientos sucesivos para obtener la pose.
+del robot e integrar los desplazamientos sucesivos para obtener la pose (en realidad no se trata de una inversa estrictamente hablando si no que es la inversa Penrose-Moore)
 
 A partir de los ticks acumulados por los encoders, la velocidad angular de cada
 rueda se estima como
@@ -267,7 +347,7 @@ $\theta_k$:
 El desplazamiento se
 rota con la orientaci\'on anterior y no se corrige el peque\~no arco recorrido
 durante el intervalo. Para los intervalos de tiempo del simulador el error de
-integraci\'on es peque\~no frente al error de deslizamiento (igual lo tenemos presente al analizar las diferencias con la pose real)
+integraci\'on es peque\~no frente al error de deslizamiento (igual lo tenemos presente al analizar las diferencias con la pose real).
 
 La pose inicial se fija en $(0,0,0)$; por lo tanto, el origen de \texttt{odom}
 coincide con la pose del robot al comenzar la ejecuci\'on.
@@ -291,7 +371,7 @@ siguientes t\'opicos:
         correspondiente a la pose estimada.
 \end{itemize}
 
-\subsection{Implementaci\'on}
+\subsection{Detalles de Implementaci\'on}
 
 El nodo \texttt{pioneer\_odometry} del paquete \texttt{ejercicio\_1} concentra
 la cinem\'atica inversa y directa. Se suscribe a \texttt{/robot/cmd\_vel} y a
@@ -307,7 +387,7 @@ partir de all\'i, trabaja con las diferencias entre mensajes consecutivos.
 Para validar el modelo se realiz\'o un experimento del que se extraen dos
 comparaciones: consignas de velocidad frente a la velocidad medida por los
 encoders y pose odom\'etrica frente a la pose real. Se publicaron consignas
-constantes de $v_x$, $v_y$ y $\W$ a \SI{20}{\hertz}, organizadas en seis tramos
+constantes de $v_x$, $v_y$ y $\W$, organizadas en seis tramos
 activos de \SI{3}{\second} (avance, retroceso, desplazamiento lateral en ambos
 sentidos, giro y movimiento combinado) separados por pausas de
 \SI{1}{\second}. Se registraron los comandos, la odometr\'ia y la pose real con
@@ -327,17 +407,13 @@ deriva odom\'etrica.
   \includegraphics[width=0.95\linewidth]{figuras/cinematica_cmd_vs_real.pdf}
   \caption{Series temporales de $v_x$, $v_y$ y $\W$: consigna (l\'inea
   discontinua) y velocidad medida por la odometr\'ia de encoders (l\'inea
-  llena). La ventana mostrada corresponde a los seis tramos activos del
-  experimento E1.}
+  llena). La ventana mostrada corresponde a los seis tramos activos de la
+  corrida de lazo abierto.}
   \label{fig:cinematica_cmd}
 \end{figure}
 
 \begin{table}[htbp]
   \centering
-  \caption{Valores medios de consigna y de velocidad odom\'etrica en cada tramo
-  activo de E1. Las unidades son \si{\metre\per\second} para $v_x$ y $v_y$, y
-  \si{\radian\per\second} para $\W$.}
-  \label{tab:e1_velocidades}
   \small
   \begin{tabular}{@{}lccc@{}}
     \toprule
@@ -351,6 +427,10 @@ deriva odom\'etrica.
     Combinado & $(0.200,\,0.100,\,0.300)$ & $(0.185,\,0.090,\,0.282)$ & 60 \\
     \bottomrule
   \end{tabular}
+  \caption{Valores medios de consigna y de velocidad odom\'etrica en cada tramo
+  activo de la corrida de lazo abierto. Las unidades son \si{\metre\per\second} para $v_x$ y $v_y$, y
+  \si{\radian\per\second} para $\W$.}
+  \label{tab:e1_velocidades}
 \end{table}
 
 \begin{figure}[htbp]
@@ -358,16 +438,12 @@ deriva odom\'etrica.
   \includegraphics[width=\linewidth]{figuras/odom_vs_gt.pdf}
   \caption{Trayectoria $x$--$y$ de la odometr\'ia y del ground truth (izquierda)
   y error de posici\'on en funci\'on del tiempo (derecha) para la ventana activa
-  de E1.}
+  de la corrida de lazo abierto.}
   \label{fig:odom_gt}
 \end{figure}
 
 \begin{table}[htbp]
   \centering
-  \caption{M\'etricas de error de la odometr\'ia respecto del ground truth en la
-  ventana activa de E1. Para $x$ e $y$ se reporta el valor absoluto medio; para
-  la posici\'on se usa la norma del error.}
-  \label{tab:e1_metricas}
   \small
   \begin{tabular}{@{}lccc@{}}
     \toprule
@@ -379,6 +455,10 @@ deriva odom\'etrica.
     Orientaci\'on [$^\circ$] & 0.88 & 0.97 & 1.89 \\
     \bottomrule
   \end{tabular}
+  \caption{M\'etricas de error de la odometr\'ia respecto del ground truth en la
+  ventana activa de la corrida de lazo abierto. Para $x$ e $y$ se reporta el valor absoluto medio; para
+  la posici\'on se usa la norma del error.}
+  \label{tab:e1_metricas}
 \end{table}
 
 \subsection{Resultados y conclusiones}
@@ -409,22 +489,22 @@ El objetivo del control a lazo cerrado es generar comandos de velocidad
 $\bm u = [v_x,\;v_y,\;\W]^\top$ que lleven la pose estimada del robot
 $\bm p = [x,\;y,\;\theta]^\top$ hacia una pose objetivo
 $\bm p^\ast = [x^\ast,\;y^\ast,\;\theta^\ast]^\top$. La pose $\bm p$ proviene de
-la odometr\'ia y se utiliza como realimentaci\'on. Como la plataforma es
+la odometr\'ia y se utiliza como retroalimentaci\'on. Como la plataforma es
 holon\'omica, puede desplazarse en cualquier direcci\'on sin cambiar primero su
 orientaci\'on, de modo que las componentes $x$, $y$ y $\theta$ pueden
 controlarse de manera independiente. Esto permite utilizar un controlador
 proporcional por grado de libertad.
 
-Para seguir una trayectoria se define una secuencia de poses objetivo
+Para seguir una trayectoria definimos una secuencia de poses objetivo
 intermedias (\emph{waypoints}) que describen el camino deseado. En cada
 actualizaci\'on del lazo se selecciona una de esas poses como objetivo activo y
 se calcula el comando de velocidad correspondiente. En esta secci\'on se
-presentan la ley de control, la generaci\'on de la trayectoria de referencia, la
-selecci\'on del objetivo y los detalles de implementaci\'on del nodo.
+presentan la ley de control, la selecci\'on del objetivo y los detalles de
+implementaci\'on del nodo.
 
 \subsection{Controlador proporcional}
 
-Sea $\bm p^\ast$ la pose objetivo activa y $\bm p$ la pose estimada del robot.
+Sea $\bm p^\ast$ la pose objetivo actual y $\bm p$ la pose estimada del robot.
 Se define el error de seguimiento como
 \begin{equation}
   \bm e =
@@ -433,12 +513,12 @@ Se define el error de seguimiento como
   \begin{bmatrix}
     x^\ast - x \\
     y^\ast - y \\
-    \wrap(\theta^\ast - \theta)
+    \normalizaAngulo{\theta^\ast - \theta}
   \end{bmatrix},
   \label{eq:ctrl_error}
 \end{equation}
-donde $\wrap(\cdot)$ lleva la diferencia angular al intervalo $(-\pi,\pi]$ para
-evitar discontinuidades cuando el error cruza $\pm\pi$.
+donde $\normalizaAngulo{}$ lleva la diferencia angular al intervalo
+$(-\pi,\pi]$ para evitar discontinuidades cuando el error cruza $\pm\pi$.
 
 La ley de control proporcional se calcula primero en el marco global
 (\texttt{odom}):
@@ -448,7 +528,7 @@ La ley de control proporcional se calcula primero en el marco global
   \W = K_\theta\,e_\theta,
   \label{eq:ctrl_p_global}
 \end{equation}
-donde $K_X$, $K_Y$ y $K_\theta$ son ganancias positivas. Como el error se
+donde $K_X$, $K_Y$ y $K_\theta$ son constantes positivas del controlador. Como el error se
 expresa en el marco global y el comando de velocidad del robot se interpreta en
 el marco de su cuerpo, las componentes lineales se rotan usando la orientaci\'on
 actual $\theta$:
@@ -461,116 +541,65 @@ actual $\theta$:
 \end{equation}
 El comando angular no requiere rotaci\'on, de modo que $\W = K_\theta e_\theta$.
 
-Para una pose objetivo fija y en ausencia de saturaci\'on, al sustituir
-\eqref{eq:ctrl_p_robot} en la cinem\'atica del robot se recupera
-$\dot x = v_x^{g}$, $\dot y = v_y^{g}$ y $\dot\theta = \W$ en el marco global.
-Por lo tanto, $\dot e_x = -K_X e_x$, $\dot e_y = -K_Y e_y$ y, dentro de un
-intervalo de \emph{wrap}, $\dot e_\theta = -K_\theta e_\theta$: cada grado de
-libertad se comporta como un sistema de primer orden desacoplado, con constante
-de tiempo $1/K_i$. Cuanto mayores son las ganancias, m\'as r\'apida es la
-convergencia, a costa de comandos de mayor magnitud.
-
-La ley no incorpora saturaci\'on expl\'icita. Sin embargo, el \emph{wrap} acota
-el error angular a $|e_\theta|\le \pi$, por lo que $|\W|\le K_\theta\pi$.
-Adem\'as, cuando la selecci\'on de objetivo mantiene el punto activo dentro del
-radio de anticipaci\'on $\ell$, las componentes lineales del error est\'an
-acotadas por $\ell$ y, en consecuencia, las velocidades lineales del comando
-quedan acotadas por $K_X\ell$ y $K_Y\ell$.
-
 \begin{figure}[htbp]
   \centering
-  \begin{tikzpicture}[>=Stealth,scale=0.85,transform shape,
-      block/.style={draw,rounded corners,fill=blue!8,minimum width=2.5cm,
-        minimum height=0.9cm,align=center},
-      sum/.style={draw,circle,minimum size=0.55cm,inner sep=0pt}]
-    \node[block] (traj) at (0,0) {Generador de\\trayectoria};
-    \node[block] (goal) at (3.6,0) {Selecci\'on de\\objetivo};
-    \node[sum]   (sum)  at (6.3,0) {};
-    \node[block] (ctrl) at (8.8,0) {Controlador P\\$K_X,K_Y,K_\theta$};
-    \node[block] (robot) at (13.2,0) {Robot\\Mecanum};
-    \node[block] (est) at (13.2,-2.4) {Odometr\'ia};
+  \begin{tikzpicture}[>=Stealth,scale=0.86,transform shape,font=\small,
+      plan/.style={draw=teal!70!black,fill=teal!7,rounded corners=4pt,
+        minimum width=4.2cm,minimum height=0.8cm,align=center},
+      ctrl/.style={draw=blue!55!black,fill=blue!6,rounded corners=5pt,
+        align=center,text width=6.4cm,minimum height=3.35cm,inner sep=5pt},
+      plant/.style={draw=green!40!black,fill=green!8,rounded corners=4pt,
+        minimum width=3.0cm,minimum height=1.0cm,align=center},
+      est/.style={draw=violet!55!black,fill=violet!7,rounded corners=4pt,
+        minimum width=3.0cm,minimum height=0.95cm,align=center},
+      sig/.style={->,thick,draw=black!65},
+      fb/.style={->,thick,dashed,draw=violet!70!black}]
+    \node[plan] (ref) at (5.5,5.2) {Waypoints de la trayectoria};
+    \node[plan,minimum width=4.8cm] (sel) at (5.5,3.4)
+      {Selecci\'on del objetivo activo\\\texttt{PURSUIT\_BASED}};
+    \node[ctrl] (ctrl) at (5.5,0.4) {
+      \textbf{Controlador P por grado de libertad}\\[1mm]
+      $e_x=x^\star-x,\qquad e_y=y^\star-y$\\
+      $e_\theta=\normalizaAngulo{\theta^\star-\theta}$\\[1mm]
+      $v_x^{g}=K_Xe_x,\qquad v_y^{g}=K_Ye_y$\\
+      $\W=K_\theta e_\theta,\qquad \bm u=[v_x\;v_y\;\W]^\top$\\
+      $[v_x\;v_y]^\top=R(-\theta)\,[v_x^{g}\;v_y^{g}]^\top$
+    };
+    \node[plant] (robot) at (13.1,0.4) {Robot Mecanum\\y cinem\'atica};
+    \node[est] (odom) at (13.1,-2.0) {Odometr\'ia\\a partir de encoders};
 
-    \draw[->] (traj) -- (goal);
-    \draw[->] (goal) -- node[above,font=\small] {$\bm p^\ast$} (sum);
-    \draw[->] (sum) -- node[above,font=\small] {$\bm e$} (ctrl);
-    \draw[->] (ctrl) -- node[above,font=\small] {$\bm u$}
-        node[below,font=\scriptsize] {\texttt{/robot/cmd\_vel}} (robot);
-    \draw[->] (robot) -- node[right,font=\small] {encoders} (est);
+    \draw[sig] (ref) -- (sel);
+    \draw[sig] (sel) -- node[right,font=\scriptsize] {$\bm p^\star$}
+      (ctrl.north);
+    \draw[sig] (ctrl.east) -- node[above,font=\scriptsize] {$\bm u$}
+      node[below,font=\scriptsize] {\texttt{/robot/cmd\_vel}} (robot.west);
+    \draw[sig] (robot.south) -- node[right,font=\scriptsize] {encoders}
+      (odom.north);
 
-    \draw (est.west) -- node[below,font=\small] {$\bm p$} (3.6,-2.4);
-    \draw[->,dashed] (3.6,-2.4) --
-        node[right,font=\small] {pose actual} (goal.south);
-    \draw[->] (6.3,-2.4) -- (sum.south);
-    \node[above left=0.05cm of sum,font=\small] {$+$};
-    \node[below left=0.05cm of sum,font=\small] {$-$};
+    \draw[fb] (odom.west) -- (1.1,-2.0) -- (1.1,3.4) -- (sel.west);
+    \draw[fb] (1.1,0.4) -- (ctrl.west);
+    \fill[violet!70!black] (1.1,0.4) circle (1.5pt);
+    \node[left,font=\scriptsize,violet!70!black] at (1.1,-0.8)
+      {$\hat{\bm p}$};
   \end{tikzpicture}
-  \caption{Diagrama en bloques del lazo de control. La pose estimada
-  $\bm p$ se realimenta a la suma y se utiliza adem\'as para seleccionar el
-  objetivo activo $\bm p^\ast$. La estimaci\'on proviene de la odometr\'ia
-  calculada a partir de los encoders.}
+  \caption{Lazo de seguimiento implementado en
+  \texttt{KinematicPositionController}. El selector recibe los waypoints y la
+  pose odom\'etrica $\hat{\bm p}$ para elegir $\bm p^\star$; el controlador
+  calcula el error en \texttt{odom} y publica el comando en el marco del cuerpo.
+  La odometr\'ia retroalimenta ambos bloques.}
   \label{fig:lazo_control}
 \end{figure}
-
-\subsection{Generaci\'on de la trayectoria de referencia}
-
-La trayectoria de referencia se describe mediante una lista de poses objetivo
-intermedias o \emph{waypoints}, cada una con un instante asociado:
-$[t_i,\;x_i,\;y_i,\;\theta_i]$. Para el seguimiento propuesto se utiliza un
-cuadrado de \SI{2}{\metre} de lado; la Tabla~\ref{tab:waypoints} lista los
-waypoints empleados.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Waypoints del cuadrado de \SI{2}{\metre} de lado. Los tiempos se
-  miden desde el inicio de la trayectoria y la orientaci\'on se expresa en
-  radianes.}
-  \label{tab:waypoints}
-  \begin{tabular}{@{}cccc@{}}
-    \toprule
-    $t$ [s] & $x$ [m] & $y$ [m] & $\theta$ [rad] \\
-    \midrule
-    0   &  0 &  0 & $0$ \\
-    100 & -2 &  0 & $3\pi/4$ \\
-    200 & -2 & -2 & $-3\pi/4$ \\
-    300 &  0 & -2 & $-\pi/4$ \\
-    400 &  0 &  0 & $\pi/4$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-La orientaci\'on en las esquinas apunta hacia afuera del centro del cuadrado:
-en $(-2,0)$ es $135^\circ$, en $(-2,-2)$ es $-135^\circ$, en $(0,-2)$ es
-$-45^\circ$ y al volver al origen es $45^\circ$.
-
-El nodo \texttt{trajectory\_generator}, del paquete \texttt{lazo\_abierto},
-genera una trayectoria densa a partir de los waypoints. Para cada tramo entre
-dos waypoints consecutivos interpola las coordenadas $x(t)$ e $y(t)$ con
-polinomios c\'ubicos de Hermite con velocidad nula en ambos extremos, lo que
-suaviza el inicio y el final de cada tramo. La orientaci\'on $\theta(t)$ se
-interpola linealmente, normalizando previamente la diferencia angular a
-$(-\pi,\pi]$ para tomar el camino m\'as corto. La trayectoria se muestrea cada
-\SI{0.1}{\second}; para cada punto se almacenan la pose y las velocidades
-correspondientes, obtenidas a partir de las derivadas de la interpolaci\'on.
-La selecci\'on de objetivo que se describe a continuaci\'on utiliza la pose de
-cada punto.
-
-El nodo publica la trayectoria como \texttt{robmovil\_msgs/msg/Trajectory} en
-\texttt{/robot/trajectory} y, para visualizaci\'on, como
-\texttt{nav\_msgs/msg/Path} en \texttt{/ground\_truth/target\_path}. Ambos
-t\'opicos usan el marco \texttt{odom} y QoS \emph{reliable transient local}, de
-modo que el controlador recibe la trayectoria aunque se conecte despu\'es de su
-publicaci\'on.
 
 \subsection{Selecci\'on de objetivo y l\'ogica de seguimiento}
 
 El seguimiento se realiza con selecci\'on de objetivo por persecuci\'on
 (\emph{pursuit-based}). En cada actualizaci\'on del lazo se recorre la
 trayectoria y se elige como objetivo activo un punto cercano a la pose actual
-del robot. El procedimiento es el siguiente:
+del robot. El procedimiento completo puede visualizarse como el clásico esquema de control a lazo cerrado:
 
 \begin{enumerate}
-  \item Se busca el primer punto de la trayectoria cuya distancia eucl\'idea a
-        la pose actual sea menor que el radio de anticipaci\'on $\ell$.
+  \item Se busca el primer punto de la trayectoria cuya distancia euclidiana a
+        la pose actual sea menor que el Lookahead $\ell$.
   \item A partir de ese punto se avanza a lo largo de la trayectoria mientras
         la distancia a la pose actual no supere $\ell$.
   \item Se toma el \'ultimo punto que cumple la condici\'on anterior como pose
@@ -595,65 +624,1030 @@ de la trayectoria es menor que \SI{0.3}{\metre}:
   \label{eq:ctrl_stop}
 \end{equation}
 donde $n_{wp}$ es el \'indice del objetivo activo y $N_{pts}$ es la cantidad de
-puntos de la trayectoria. El umbral de \SI{0.3}{\metre} es heredado de la
-implementaci\'on base, por lo que el robot se detiene a algunas decenas de
-cent\'imetros del punto final. Cuando se cumple la condici\'on, el controlador
+puntos de la trayectoria. \SI{0.3}{\metre} es el valor arbitrario tomado de la
+implementaci\'on diferencial. Cuando se cumple la condici\'on, el controlador
 publica un comando de velocidad nulo y cancela el temporizador del lazo.
 
-El lazo de control se ejecuta cada \SI{10}{\milli\second} (\SI{100}{\hertz}) y
-en cada actualizaci\'on publica un mensaje \texttt{geometry\_msgs/msg/Twist} en
-\texttt{/robot/cmd\_vel}.
+\subsection{Detalles de Implementaci\'on}
 
-\subsection{Implementaci\'on}
-
-El nodo \texttt{trajectory\_follower\_cl} pertenece al paquete
-\texttt{lazo\_cerrado} y su clase principal es
+El controlador se implementa en el paquete \texttt{lazo\_cerrado} mediante el
+nodo \texttt{trajectory\_\allowbreak follower\_\allowbreak cl} y la clase
 \texttt{KinematicPositionController}, que hereda de \texttt{TrajectoryFollower}
-(definida en el paquete \texttt{lazo\_abierto}). La clase base se encarga de:
+la recepci\'on de la trayectoria y el temporizador del lazo. La l\'ogica propia
+del controlador se concentra en \texttt{KinematicPositionController}:
 
 \begin{itemize}[leftmargin=1.2cm]
-  \item suscribirse a \texttt{/robot/trajectory} con QoS \emph{reliable
-        transient local};
-  \item registrar el instante inicial $t_0$ al recibir una trayectoria;
-  \item ejecutar el lazo mediante un temporizador de \SI{10}{\milli\second};
-  \item publicar los comandos en \texttt{/robot/cmd\_vel}
-        (\texttt{geometry\_msgs/msg/Twist});
-  \item al finalizar, publicar un comando nulo y cancelar el temporizador.
-\end{itemize}
-
-El controlador agrega lo siguiente:
-
-\begin{itemize}[leftmargin=1.2cm]
-  \item suscripci\'on a \texttt{/robot/odometry}
-        (\texttt{nav\_msgs/msg/Odometry}) para obtener la pose estimada que se
-        utiliza como realimentaci\'on;
-  \item suscripci\'on a \texttt{/robot/ground\_truth}
-        (\texttt{nav\_msgs/msg/Odometry}) para registrar la pose real;
-  \item publicaci\'on de la pose objetivo activa en \texttt{/goal\_pose}
+  \item Selecciona la fuente de retroalimentaci\'on con
+        \texttt{feedback\_source}: para estas corridas suscribe a
+        \texttt{/robot/odometry} (\texttt{nav\_msgs/msg/Odometry}) para obtener
+        la pose estimada $\bm p$; tambi\'en admite \texttt{/pose}
+        (\texttt{geometry\_msgs/msg/PoseWithCovarianceStamped}) cuando se usa
+        EKF;
+  \item Se suscribe a \texttt{/robot/ground\_truth}
+        (\texttt{nav\_msgs/msg/Odometry}) para registrar la pose real empleada
+        en la evaluaci\'on;
+  \item Declara las constantes \texttt{KX}, \texttt{KY} y \texttt{KTH} y el
+        \texttt{lookahead}
+  \item Implementa la selecci\'on \texttt{PURSUIT\_BASED}, el c\'alculo del
+        error con $\normalizaAngulo{\cdot}$, la ley proporcional y la
+        rotaci\'on al marco del cuerpo;
+  \item Publica la pose objetivo activa en \texttt{/goal\_pose}
         (\texttt{geometry\_msgs/msg/PoseStamped}, marco \texttt{odom}) para
         visualizaci\'on en RViz;
-  \item par\'ametros de ganancias y seguimiento: \texttt{KX}, \texttt{KY},
-        \texttt{KTH} y \texttt{lookahead};
-  \item selecci\'on del modo de objetivo mediante \texttt{goal\_selection}
-        (\texttt{PURSUIT\_BASED}, \texttt{TIME\_BASED} o \texttt{FIXED\_GOAL});
-        para el seguimiento de la trayectoria se utiliza
-        \texttt{PURSUIT\_BASED};
-  \item par\'ametros \texttt{fixed\_goal\_x}, \texttt{fixed\_goal\_y} y
-        \texttt{fixed\_goal\_a} para el modo de objetivo fijo;
-  \item registro de los datos de depuraci\'on en el archivo indicado por
-        \texttt{path}, con una l\'inea por actualizaci\'on del lazo y las
-        columnas
-        \texttt{gt\_x,gt\_y,gt\_theta,goal\_x,goal\_y,goal\_theta,vx,vy,w}.
+  \item Registra en \texttt{path} una l\'inea por actualizaci\'on con las
+        columnas \texttt{gt\_x}, \texttt{gt\_y}, \texttt{gt\_theta},
+        \texttt{goal\_x}, \texttt{goal\_y}, \texttt{goal\_theta}, \texttt{vx},
+        \texttt{vy} y \texttt{w}.
 \end{itemize}
 
-La trayectoria, los objetivos y la pose odom\'etrica se expresan en el marco
+El comando resultante se publica en \texttt{/robot/cmd\_vel} y, al cumplirse la
+condici\'on de parada, se publica un comando nulo y se cancela el temporizador.
+
+La trayectoria, los objetivos y la estimación odom\'etrica se expresan en el marco
 \texttt{odom}. En la simulaci\'on la transformaci\'on
-\texttt{map}$\rightarrow$\texttt{odom} es est\'atica, por lo que realimentar con
+\texttt{map}$\rightarrow$\texttt{odom} es est\'atica, por lo que retroalimentar con
 la odometr\'ia (\texttt{odom}$\rightarrow$\texttt{base\_link}) equivale a
 utilizar la transformaci\'on \texttt{map}$\rightarrow$\texttt{base\_link} como
-realimentaci\'on.
+retroalimentaci\'on.
 
-\bibliographystyle{plain}
-\bibliography{referencias}
+\subsection{Experimentos de lazo cerrado}\label{sec:e2}
+
+Para ajustar las constantes proporcionales se realiz\'o una b\'usqueda
+secuencial de un factor a la vez sobre el cuadrado de \SI{2}{\metre} de lado.
+En todas las corridas se mantuvo el mismo seguimiento por persecuci\'on
+(\texttt{goal\_selection=PURSUIT\_BASED}), el mismo Lookahead
+$\ell=\SI{0.1}{\metre}$ y retroalimentaci\'on proveniente de la odometr\'ia
+(\texttt{feedback\_source=odometry}). Primero se fij\'o $K_\theta=2.5$ y se
+variaron conjuntamente las constantes lineales en $K_X=K_Y=0.4$, $0.5$, $0.7$ y
+$0.9$; de esta forma se aisl\'o el efecto de la ganancia lineal. Luego, con
+$K_X=K_Y=0.4$, se vari\'o $K_\theta$ en $1.5$, $2.5$, $3.0$ y $4.0$. En el
+barrido lineal se adopt\'o el valor de menor RMSE del error transversal al
+per\'imetro del cuadrado deseado. En el barrido angular se evalu\'o adem\'as el
+error angular absoluto entre la orientaci\'on real y la orientaci\'on deseada,
+ya que $K_\theta$ act\'ua directamente sobre esa variable, y se conserv\'o el
+RMSE transversal como indicador complementario del seguimiento geom\'etrico.
+Las variaciones fueron peque\~nas y no monot\'onicas: $K_\theta=1.5$ minimiz\'o
+el RMSE, el valor medio y el error final angular, $K_\theta=2.5$ el m\'aximo
+angular y $K_\theta=3.0$ el RMSE transversal. Se adopt\'o $K_\theta=3.0$ como
+compromiso, al lograr el menor error transversal con un error angular pr\'oximo
+al m\'inimo.
+
+Durante cada corrida se registraron los comandos
+$[v_x,v_y,\omega]$, la pose deseada y la pose real (ground truth). Esta
+\'ultima se us\'o s\'olo para evaluar, ya que el lazo retroalimenta con
+odometr\'ia. Además decidimos registrar los tiempos dado que existieron diferencias significativas según las constantes utilizadas.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}cccccc@{}}
+    \toprule
+    $K_X=K_Y$ & RMSE & Medio & M\'aximo & Final & Duraci\'on \\
+             & [\si{\centi\metre}] & [\si{\centi\metre}] &
+             [\si{\centi\metre}] & [\si{\centi\metre}] &
+             [\si{\second}] \\
+    \midrule
+    \textbf{0.4} & \textbf{4.75} & 3.70 & 11.90 & 9.14 & 191.45 \\
+    0.5 & 5.40 & 4.26 & 13.05 & 9.83 & 152.65 \\
+    0.7 & 6.26 & 5.00 & 14.64 & 11.75 & 109.00 \\
+    0.9 & 7.10 & 5.68 & 16.74 & 13.87 & 85.20 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Barrido lineal con $K_\theta=2.5$ fijo. El RMSE, el medio, el
+  m\'aximo y el final corresponden al error transversal. La fila en negrita es
+  la seleccionada por menor RMSE.}
+  \label{tab:e2_lineal}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\linewidth]{figuras/e2_trayectorias.pdf}
+  \caption{Pose real (ground truth) y trayectoria deseada (setpoint) en el
+  plano para el barrido lineal con $K_\theta=2.5$. La l\'inea discontinua negra
+  es el cuadrado deseado de \SI{2}{\metre} de lado. En violeta,
+  $K_X=K_Y=0.4$; en azul, $K_X=K_Y=0.5$; en naranja, $K_X=K_Y=0.7$; en verde,
+  $K_X=K_Y=0.9$.}
+  \label{fig:e2_trayectoria}
+\end{figure}
+
+La Tabla~\ref{tab:e2_lineal} y la Fig.~\ref{fig:e2_trayectoria} muestran que
+las cuatro corridas recorren el per\'imetro del cuadrado y que el desv\'io
+respecto del contorno deseado crece al aumentar $K_X=K_Y$: el RMSE transversal
+pasa de \SI{4.75}{\centi\metre} con $K_X=K_Y=0.4$ a \SI{5.40}{\centi\metre},
+\SI{6.26}{\centi\metre} y \SI{7.10}{\centi\metre} con $0.5$, $0.7$ y $0.9$,
+respectivamente. La diferencia mpas notoria se observa en el tiempo que le toma a la simulación completar el recorrido, que baja de
+\SI{191.45}{\second} a \SI{85.20}{\second} pudiendo presumirse un tradeoff entre el error y la velocidad. La
+Fig.~\ref{fig:e2_velocidades} muestra las velocidades comandadas en cada
+instante y verifica el comportamiento mencionado. Los picos que se observan en
+esta figura se concentran al inicio y en los cambios de tramo. Al comenzar la
+corrida, el controlador corrige la diferencia inicial entre la orientaci\'on
+del robot y la del primer objetivo, lo que produce el transitorio inicial de
+$\W$. En cada v\'ertice, el selector \emph{pursuit-based} actualiza el
+objetivo activo entre waypoints pr\'oximos dentro del radio de
+\emph{lookahead}; al rodear la esquina, el objetivo puede saltar entre
+waypoints cercanos al v\'ertice, en ocasiones retrocediendo hacia uno ya
+recorrido, y cambiar de forma abrupta la posici\'on y orientaci\'on deseadas.
+Como el controlador P calcula $\bm u$ proporcionalmente al error contra ese
+objetivo instant\'aneo, esos saltos se traducen en picos estrechos de $v_x$,
+$v_y$ y $\W$, m\'as pronunciados en $\W$ por $K_\theta=2.5$ y en las
+componentes lineales cuando $K_X=K_Y$ es mayor. Son transitorios breves: en la
+siguiente actualizaci\'on el objetivo vuelve a estar pr\'oximo y los comandos
+retoman valores suaves, sin afectar la estabilidad del seguimiento.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figuras/e2_velocidades_comandadas.pdf}
+  \caption{Velocidades comandadas en cada instante de la ventana activa para el
+  barrido lineal con $K_\theta=2.5$. De arriba hacia abajo: $v_x$, $v_y$ y $\W$;
+  los colores distinguen $K_X=K_Y=0.4$ (violeta), $K_X=K_Y=0.5$ (azul),
+  $K_X=K_Y=0.7$ (naranja) y $K_X=K_Y=0.9$ (verde).}
+  \label{fig:e2_velocidades}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}ccccccc@{}}
+    \toprule
+    $K_\theta$ & \multicolumn{4}{c}{Error angular [$^\circ$]} &
+                 RMSE & Duraci\'on \\
+    \cmidrule(lr){2-5}
+               & RMSE & Medio & M\'aximo & Final &
+                 transversal [\si{\centi\metre}] & [\si{\second}] \\
+    \midrule
+    1.5 & 3.53 & 2.79 & 25.30 & 5.81 & 4.93 & 189.45 \\
+    2.5 & 3.75 & 2.93 & 24.97 & 6.27 & 4.75 & 191.45 \\
+    \textbf{3.0} & 3.59 & 2.84 & 27.42 & 6.07 & \textbf{4.64} & 189.95 \\
+    4.0 & 3.93 & 3.21 & 27.46 & 6.56 & 5.11 & 189.45 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Barrido angular con $K_X=K_Y=0.4$ fijo. Las primeras cuatro
+  columnas cuantifican el error angular absoluto respecto de la orientaci\'on
+  deseada; las dos restantes, el RMSE transversal y la duraci\'on. La fila en
+  negrita corresponde a la configuraci\'on seleccionada.}
+  \label{tab:e2_angular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\linewidth]{figuras/e2_barrido_angular_trayectorias.pdf}
+  \caption{Pose real (ground truth) y trayectoria deseada (setpoint) para el
+  barrido angular con $K_X=K_Y=0.4$. En marr\'on, $K_\theta=1.5$; en azul,
+  $K_\theta=2.5$; en violeta, $K_\theta=3.0$; en verde, $K_\theta=4.0$.}
+  \label{fig:e2_barrido_angular}
+\end{figure}
+
+La Tabla~\ref{tab:e2_angular} y la Fig.~\ref{fig:e2_barrido_angular} muestran
+que las trayectorias de las cuatro corridas son mucho m\'as similares. El RMSE
+angular var\'ia entre $3.53^\circ$ y $3.93^\circ$, con valores medios entre
+$2.79^\circ$ y $3.21^\circ$ y m\'aximos entre $24.97^\circ$ y $27.46^\circ$.
+$K_\theta=1.5$ presenta el menor RMSE, el menor valor medio y el menor error
+final angular, mientras que $K_\theta=2.5$ tiene el menor m\'aximo. En cambio,
+$K_\theta=3.0$ minimiza el RMSE transversal
+(\SI{4.64}{\centi\metre}) y su RMSE angular ($3.59^\circ$) queda a s\'olo
+$0.06^\circ$ del menor. Las duraciones son similares (entre
+\SI{189.45}{\second} y \SI{191.45}{\second}).
+
+La orientación deseada se obtiene por interpolación lineal entre waypoints;
+en el primer waypoint, ubicado en $(0,0)$, se utiliza $\theta=0$. Por ello la
+orientaci\'on deseada no coincide estrictamente con la direcci\'on opuesta al
+centro durante todo el recorrido, aunque el controlador sigue la trayectoria
+definida por los waypoints.
+
+\subsubsection{Selecci\'on de constantes del controlador}
+
+La b\'usqueda secuencial permiti\'o fijar primero $K_X=K_Y=0.4$ como la
+constante lineal de menor RMSE transversal en el barrido con $K_\theta=2.5$.
+En el barrido angular con $K_X=K_Y=0.4$, $K_\theta=1.5$ obtuvo el menor RMSE y
+el menor error medio angular, $K_\theta=2.5$ el menor m\'aximo y
+$K_\theta=3.0$ el menor RMSE transversal. Como las diferencias angulares fueron
+peque\~nas, se adopt\'o $K_\theta=3.0$ como compromiso para priorizar el
+seguimiento geom\'etrico sin alejarse del m\'inimo angular. En consecuencia, se
+usan $K_X=K_Y=0.4$ y $K_\theta=3.0$ para la etapa con EKF de la
+Secci\'on~\ref{sec:ekf_lazo_cerrado}.
+
+\FloatBarrier
+
+% ===========================================================================
+\section{Localizaci\'on basada en EKF}\label{sec:ekf}
+% ===========================================================================
+
+La odometr\'ia presentada acumula errores a medida que transcurre el tiempo.
+Para corregir o mejorar esto, se incorporan mediciones externas del entorno que,
+para el caso de la simulaci\'on, ser\'an una serie de postes utilizados como
+\emph{landmarks}, detectados por un LiDAR y que se integran a la
+predicci\'on odom\'etrica mediante un filtro de Kalman extendido (EKF).
+
+El filtro estima el estado
+$\bm x_t = [x_t,\;y_t,\;\theta_t]^\top$ en el marco \texttt{odom}, que act\'ua
+como marco del mapa. La entrada de control
+$\bm u_t = [v_{x,t},\;v_{y,t},\;\omega_t]^\top$ se obtiene del twist publicado
+por la odometr\'ia, y la medici\'on
+$\bm z_t = [\rho_t,\;\phi_t]^\top$ corresponde a la distancia y el \'angulo de
+un landmark respecto del robot.
+
+El EKF se organiza en dos etapas:
+\begin{itemize}
+  \item \textbf{Predicci\'on:} el modelo de proceso usa la odometr\'ia para
+        avanzar la pose estimada y su covarianza. El ruido de proceso
+        $\bm w_t$ y su covarianza $\bm Q$ representan los errores no modelados
+        del movimiento.
+  \item \textbf{Correcci\'on:} el modelo de observaci\'on o de medici\'on
+        calcula la medici\'on que deber\'ia entregar el LiDAR para un landmark
+        conocido del mapa a partir de la pose estimada, la compara con la
+        medici\'on real $\bm z_t$ y actualiza la pose. El ruido de medici\'on
+        $\bm v_t$ y su covarianza $\bm R$ representan el error del sensor.
+\end{itemize}
+
+\subsection{Detecci\'on de landmarks con LiDAR}\label{sec:landmark_detector}
+
+Esta etapa transforma el escaneo LiDAR en mediciones de landmarks que luego
+utiliza el filtro; no estima la pose del robot. El nodo
+\texttt{landmark\_detector} recibe el escaneo del LiDAR en
+\texttt{/robot/front\_laser/scan}, de tipo
+\texttt{sensor\_msgs/msg/LaserScan}. Para cada haz $i$ se dispone de una
+distancia $r_i$ y un \'angulo
+\begin{equation}
+  \phi_i = \phi_{\min} + i\,\Delta\phi,
+  \label{eq:lidar_angulo}
+\end{equation}
+donde $\phi_{\min}$ es \texttt{angle\_min} y $\Delta\phi$ es
+\texttt{angle\_increment}. Se descartan las mediciones fuera del intervalo
+[\texttt{range\_min}, \texttt{range\_max}] y se convierten a coordenadas
+cartesianas en el marco del l\'aser:
+\begin{equation}
+  {}^{L}\bm p_i =
+  \begin{bmatrix}
+    r_i \cos\phi_i \\
+    r_i \sin\phi_i \\
+    0
+  \end{bmatrix}.
+  \label{eq:lidar_cartesiano}
+\end{equation}
+Luego se aplica la transformaci\'on homog\'enea ${}^{R}\bm T_{L}$ obtenida por
+TF para expresar cada punto en el marco del robot:
+\begin{equation}
+  {}^{R}\bm p_i = {}^{R}\bm T_{L}\,{}^{L}\bm p_i.
+  \label{eq:lidar_robot}
+\end{equation}
+
+Los puntos se recorren en el orden del escaneo y se agrupan de manera
+secuencial. Dos puntos consecutivos se consideran parte del mismo poste si su
+distancia euclideana es menor que $1.2\,D$, donde $D=\SI{0.1}{\metre}$ es el
+di\'ametro de los postes (\texttt{LANDMARK\_DIAMETER}). Cuando se
+termina un cluster se calcula un punto representativo. Si $\bm l_{\min}$ es el
+punto del grupo m\'as cercano al l\'aser, el representante es
+\begin{equation}
+  \bm c = \bm l_{\min} +
+  \operatorname{normalize}(\bm l_{\min})\,\frac{D}{2}.
+  \label{eq:landmark_representante}
+\end{equation}
+Esta expresi\'on ubica el centro del poste a partir del punto de su superficie
+m\'as cercano al sensor. En el c\'odigo la variable que almacena este punto se
+denomina \texttt{centroid}, aunque no se trata del promedio aritm\'etico de
+todas las mediciones del grupo.
+
+Finalmente, el representante se expresa en coordenadas polares respecto del
+robot:
+\begin{equation}
+  \rho = \lVert \bm c \rVert, \qquad
+  \varphi = \operatorname{atan2}(c_y, c_x),
+  \label{eq:landmark_polar}
+\end{equation}
+y se publica un mensaje \texttt{robmovil\_msgs/msg/LandmarkArray} en
+\texttt{/landmarks}, junto con una nube de puntos en
+\texttt{/landmarks\_pointcloud}. El nodo utiliza el par\'ametro
+\texttt{publish\_robot\_frame} para indicar el marco de publicaci\'on; en la
+configuraci\'on del EKF se usa \texttt{base\_link\_ekf}. El localizador descarta
+las mediciones que contienen menos de \texttt{min\_landmark\_size} landmarks; en
+la implementaci\'on este valor es 2.
+
+\subsection{Modelo de proceso}\label{sec:ekf_proceso}
+
+El modelo de proceso describe c\'omo evoluciona la pose del robot entre dos
+instantes a partir de la odometr\'ia. Se utiliza en la etapa de predicci\'on
+del EKF, antes de incorporar una medici\'on.
+
+El estado es $\bm x_t=[x_t,\;y_t,\;\theta_t]^\top$ y la entrada es el twist
+odom\'etrico $\bm u_t=[v_{x,t},\;v_{y,t},\;\omega_t]^\top$. Para un intervalo
+$\Delta t$ entre actualizaciones, el modelo de movimiento implementado es
+\begin{equation}
+  \bm x_t =
+  \begin{bmatrix}
+    x_{t-1} +
+      \left(v_{x,t}\cos\theta_{t-1}
+      - v_{y,t}\sin\theta_{t-1}\right)\Delta t\\
+    y_{t-1} +
+      \left(v_{x,t}\sin\theta_{t-1}
+      + v_{y,t}\cos\theta_{t-1}\right)\Delta t\\
+    \normalizaAngulo{\theta_{t-1} + \omega_t\Delta t}
+  \end{bmatrix}
+  + \bm w_t.
+  \label{eq:ekf_proceso}
+\end{equation}
+Este modelo coincide con la integraci\'on odom\'etrica de la
+Secci\'on~\ref{sec:cinematica}, pero incorpora el ruido de proceso $\bm w_t$.
+El jacobiano respecto del estado es
+\begin{equation}
+  \bm A_t =
+  \begin{bmatrix}
+    1 & 0 &
+      -\Delta t\left(v_{x,t}\sin\theta_{t-1}
+      + v_{y,t}\cos\theta_{t-1}\right)\\
+    0 & 1 &
+      \Delta t\left(v_{x,t}\cos\theta_{t-1}
+      - v_{y,t}\sin\theta_{t-1}\right)\\
+    0 & 0 & 1
+  \end{bmatrix}.
+  \label{eq:ekf_A}
+\end{equation}
+El jacobiano $\bm A_t$ no se usa para calcular la pose media, sino para
+propagar su covarianza. En el modelo implementado el ruido es aditivo, por lo
+que $\bm W_t=\bm I_3$, y la covarianza predicha $\bm P_t^-$ se obtiene como
+\begin{equation}
+  \bm P_t^- = \bm A_t \bm P_{t-1} \bm A_t^\top
+  + \bm W_t \bm Q \bm W_t^\top.
+  \label{eq:ekf_covarianza_prediccion}
+\end{equation}
+El t\'ermino $\bm w_t$ representa los errores no modelados del movimiento y de
+la odometr\'ia; $\bm Q$ es su covarianza y no se mide directamente. La
+covarianza del ruido de proceso y la covarianza inicial de la pose son
+\begin{equation}
+  \bm Q =
+  \begin{bmatrix}
+    0.001 & 0 & 0\\
+    0 & 0.001 & 0\\
+    0 & 0 & 0.0004
+  \end{bmatrix},
+  \qquad
+  \bm P_0 =
+  \begin{bmatrix}
+    0.1 & 0 & 0\\
+    0 & 0.1 & 0\\
+    0 & 0 & 0.1
+  \end{bmatrix},
+  \label{eq:ekf_covarianzas}
+\end{equation}
+Las componentes $x$, $y$ y $\theta$ de ambas matrices se expresan en
+\si{\metre\squared}, \si{\metre\squared} y \si{\radian\squared},
+respectivamente.
+
+\subsection{Modelo de observaci\'on}\label{sec:ekf_observacion}
+
+El modelo de observaci\'on describe qu\'e medici\'on deber\'ia entregar el
+LiDAR si el robot estuviera en una pose estimada y un landmark ocupara una
+posici\'on conocida del mapa. Se utiliza en la etapa de correcci\'on: compara
+la medici\'on esperada con la medici\'on real $\bm z_t$ del detector.
+
+Los landmarks del mapa se tratan como puntos fijos: la asociaci\'on determina
+cu\'al landmark conocido corresponde a cada medici\'on y no se estima una
+covarianza para ellos; la covarianza del filtro corresponde \'unicamente a la
+pose del robot.
+
+Cada landmark del mapa se representa en coordenadas cartesianas como
+$\bm l_j=[x_j,\;y_j]^\top$. Dada la pose $\bm x=[x,\;y,\;\theta]^\top$, el
+modelo de observaci\'on para ese landmark es
+\begin{equation}
+  h(\bm x) =
+  \begin{bmatrix}
+    \sqrt{(x_j-x)^2 + (y_j-y)^2}\\
+    \normalizaAngulo{\operatorname{atan2}(y_j-y,\,x_j-x) - \theta}
+  \end{bmatrix}.
+  \label{eq:ekf_observacion}
+\end{equation}
+La primera componente es la distancia $\rho$ entre el robot y el landmark; la
+segunda es el \'angulo $\varphi$ de observaci\'on relativo a la orientaci\'on
+del robot, normalizado en $(-\pi,\pi]$. El modelo no detecta landmarks: el
+detector ya proporciona la medici\'on real $\bm z_t$, mientras que
+$h(\bm x)$ calcula la medici\'on que deber\'ia verse.
+
+Definiendo $\Delta x_j=x_j-x$, $\Delta y_j=y_j-y$ y
+$r_j=\sqrt{\Delta x_j^2+\Delta y_j^2}$, el jacobiano del modelo de observaci\'on
+respecto del estado es
+\begin{equation}
+  \bm H_t =
+  \begin{bmatrix}
+    -\dfrac{\Delta x_j}{r_j} & -\dfrac{\Delta y_j}{r_j} & 0\\[2mm]
+    \dfrac{\Delta y_j}{r_j^2} & -\dfrac{\Delta x_j}{r_j^2} & -1
+  \end{bmatrix}.
+  \label{eq:ekf_H}
+\end{equation}
+El jacobiano $\bm H_t$ no se usa para obtener la medici\'on esperada, sino
+para relacionar cambios de la pose con cambios en la medici\'on y calcular la
+correcci\'on; se eval\'ua para cada landmark asociado. En la implementaci\'on
+el ruido de medici\'on $\bm v_t$ es aditivo, de modo que $\bm V_t=\bm I_2$. La
+covarianza del ruido de medici\'on es
+\begin{equation}
+  \bm R =
+  \begin{bmatrix}
+    0.001 & 0\\
+    0 & 7.615435\times 10^{-5}
+  \end{bmatrix},
+  \label{eq:ekf_R}
+\end{equation}
+Las componentes de distancia y \'angulo de $\bm R$ se expresan en
+\si{\metre\squared} y \si{\radian\squared}, respectivamente.
+\begin{comment}
+Cuando una misma
+lectura del LiDAR contiene varios landmarks, cada medici\'on se procesa de
+manera secuencial con su correspondiente asociaci\'on en el mapa.
+\end{comment}
+\subsection{Detalles de Implementaci\'on}\label{sec:ekf_implementacion}
+
+La implementaci\'on se divide en dos nodos principales. El nodo
+\texttt{landmark\_detector} procesa el LiDAR y publica los landmarks, mientras
+que el nodo \texttt{localizer} contiene el EKF, recibe la odometr\'ia y los
+landmarks, y publica la pose estimada. La Tabla~\ref{tab:topicos_ekf} resume
+los t\'opicos principales.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}
+      >{\raggedright\arraybackslash}p{3.9cm}
+      >{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Nodo & T\'opico & Tipo & Funci\'on \\
+    \midrule
+    \texttt{landmark\_\allowbreak detector} &
+      \texttt{/robot/\allowbreak front\_\allowbreak laser/\allowbreak scan} &
+      \texttt{sensor\_msgs/\allowbreak LaserScan} & Entrada del LiDAR. \\
+    \texttt{landmark\_\allowbreak detector} & \texttt{/landmarks} &
+      \texttt{robmovil\_msgs/\allowbreak LandmarkArray} &
+      Landmarks en coordenadas polares. \\
+    \texttt{landmark\_\allowbreak detector} &
+      \texttt{/landmarks\_\allowbreak pointcloud} &
+      \texttt{sensor\_msgs/\allowbreak PointCloud} &
+      Puntos representativos para visualizaci\'on. \\
+    \texttt{localizer} & \texttt{/robot/odometry} &
+      \texttt{nav\_msgs/\allowbreak Odometry} &
+      Twist utilizado como entrada $\bm u_t$. \\
+    \texttt{localizer} & \texttt{/landmarks} &
+      \texttt{robmovil\_msgs/\allowbreak LandmarkArray} &
+      Mediciones $\bm z_t$ para la correcci\'on. \\
+    \texttt{localizer} & \texttt{/pose} &
+      \texttt{geometry\_msgs/\allowbreak PoseWith\allowbreak Covariance\allowbreak Stamped} &
+      Pose estimada y covarianza. \\
+    \texttt{localizer} &
+      \texttt{/robot/\allowbreak ground\_\allowbreak truth} &
+      \texttt{nav\_msgs/\allowbreak Odometry} &
+      Referencia para registro y evaluaci\'on. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Nodos y t\'opicos principales de la localizaci\'on con EKF.}
+  \label{tab:topicos_ekf}
+\end{table}
+
+El localizador se implementa en la clase \texttt{LocalizerEKF}, derivada de
+\texttt{Kalman::EKFilter} y en el nodo
+\texttt{localizer}. La clase define el
+modelo de proceso, el modelo de observaci\'on, los jacobianos y las
+covarianzas. La entrada $\bm u_t$ se actualiza en cada
+mensaje de \texttt{/robot/odometry}, mientras que las mediciones se procesan en
+el callback de \texttt{/landmarks}. El nodo mantiene un temporizador de
+predicci\'on: cuando llega un arreglo de landmarks se
+cancela el temporizador, se avanza el tiempo hasta el sello de la medici\'on, se
+realiza la predicci\'on y se aplican las correcciones correspondientes; al
+finalizar, se reactiva el temporizador.
+
+La asociaci\'on se realiza en ese callback. Con la primera lectura v\'alida
+(al menos \texttt{min\_landmark\_size} landmarks) se inicializa el mapa: se
+asume que la pose actual del robot es el
+origen $(0,0,0)$ y se almacenan las mediciones convertidas a coordenadas
+cartesianas de \texttt{odom}, sin corregir todav\'ia el estado; el mapa queda
+referido a la pose inicial del robot. En las lecturas siguientes, cada
+medici\'on se convierte a coordenadas del mapa usando la pose estimada y se
+busca el landmark m\'as cercano dentro de
+\texttt{NEAREST\_NEIGHBOR\_RADIUS}~$=\SI{1.5}{\metre}$.
+
+La publicaci\'on de la estimaci\'on se realiza en \texttt{/pose} como
+\texttt{geometry\_msgs/PoseWithCovarianceStamped} y en la transformaci\'on TF
+\texttt{odom}$\rightarrow$\texttt{base\_link\_ekf}. En el mensaje de pose se
+copian los bloques de covarianza asociados a $x$, $y$ y $\theta$. La
+Tabla~\ref{tab:ekf_parametros} resume los par\'ametros principales.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Par\'ametro & Valor & Descripci\'on \\
+    \midrule
+    $\bm P_0$ &
+      $\begin{bmatrix}
+        0.1 & 0 & 0\\
+        0 & 0.1 & 0\\
+        0 & 0 & 0.1
+      \end{bmatrix}$ &
+      Covarianza inicial de la pose. \\
+    $\bm Q$ &
+      $\begin{bmatrix}
+        0.001 & 0 & 0\\
+        0 & 0.001 & 0\\
+        0 & 0 & 0.0004
+      \end{bmatrix}$ &
+      Covarianza del ruido de proceso. \\
+    $\bm R$ &
+      $\begin{bmatrix}
+        0.001 & 0\\
+        0 & 7.615435\times 10^{-5}
+      \end{bmatrix}$ &
+      Covarianza del ruido de medici\'on. \\
+    \texttt{NEAREST\_NEIGHBOR\_RADIUS} & \SI{1.5}{\metre} &
+      Radio m\'aximo para asociar una medici\'on con un landmark. \\
+    \texttt{NEW\_LANDMARK\_MIN\_DISTANCE} & \SI{0.5}{\metre} &
+      Umbral de resguardo para agregar un landmark nuevo; redundante frente al
+      radio de asociaci\'on en el flujo actual. \\
+    \texttt{LANDMARK\_DIAMETER} & \SI{0.1}{\metre} &
+      Di\'ametro usado para calcular el representante del poste. \\
+    \texttt{min\_landmark\_size} & 2 &
+      Cantidad m\'inima de landmarks para procesar una medici\'on. \\
+    \texttt{only\_prediction} & \texttt{false} &
+      Si es verdadero, s\'olo se ejecuta la predicci\'on. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Par\'ametros principales de la implementaci\'on del EKF.}
+  \label{tab:ekf_parametros}
+\end{table}
+
+El detector se ejecuta con \texttt{publish\_robot\_frame=base\_link\_ekf} para
+que las coordenadas de los landmarks queden expresadas en el marco del robot
+estimado. Adem\'as, se lanza una segunda instancia,
+\texttt{landmark\_detector\_gt}, con \texttt{base\_link\_gt} y un remapeo de sus
+t\'opicos, que permite disponer de landmarks asociados al ground truth para
+comparar las estimaciones. La informaci\'on de ROS~2 y de TF se gestiona con
+las interfaces habituales del entorno.
+
+
+\subsection{Experimentos}\label{sec:e3}
+
+Para la experimentaci\'on se realiz\'o una corrida en lazo abierto, sin
+controlador ni trayectoria deseada, en la que el robot recibi\'o una secuencia
+preestablecida de velocidades constantes en \texttt{/robot/cmd\_vel}.  La secuencia incluye un tramo inicial de \SI{5}{\second} con comando
+nulo para asegurar que el mapa se inicialice con el robot detenido en el
+origen; el EKF inicializa en cuanto recibe la primera lectura v\'alida de
+landmarks. Luego el robot se traslada hasta el centro de un cuadrado de
+\SI{1.2}{\metre} de lado y completa cuatro vueltas por un contorno cerrado en
+forma de L, resultante de recortar un cuadrante de \SI{0.6}{\metre} de lado a
+ese cuadrado. El recorrido comienza en el v\'ertice entrante de la L, que
+coincide con el centro del cuadrado circunscriptor, y utiliza velocidades
+holon\'omicas de $\pm\SI{0.2}{\metre\per\second}$; finalmente realiza giros
+en el lugar a $\pm\SI{0.5}{\radian\per\second}$ durante \SI{3}{\second} en
+cada sentido. Durante toda la corrida se
+registraron las poses de \emph{ground truth}, odometr\'ia y EKF.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\linewidth]{figuras/e3_trayectoria.pdf}
+  \caption{Detalle de las cuatro vueltas consecutivas del contorno en forma de
+  L de la corrida de localizaci\'on en lazo abierto. En cada panel: ground
+  truth (negro), odometr\'ia (naranja, l\'inea discontinua) y estimaci\'on del
+  EKF (azul). El traslado inicial y los giros finales se muestran en las
+  Figs.~\ref{fig:e3_pose_tiempo} y~\ref{fig:e3_errores}.}
+  \label{fig:e3_trayectoria}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figuras/e3_pose_tiempo.pdf}
+  \caption{Evoluci\'on temporal de la pose durante la corrida de localizaci\'on:
+  $x$, $y$ y $\theta$ de ground truth (negro), odometr\'ia (naranja,
+  l\'inea discontinua) y EKF (azul).}
+  \label{fig:e3_pose_tiempo}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figuras/e3_errores.pdf}
+  \caption{Error de posici\'on (izquierda) y error angular absoluto (derecha)
+  respecto del ground truth en funci\'on del tiempo desde el inicio del
+  movimiento, para odometr\'ia (naranja, l\'inea discontinua) y EKF (azul), en
+  la corrida de localizaci\'on en lazo abierto.}
+  \label{fig:e3_errores}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    M\'etodo & RMSE pos. & Medio pos. & M\'ax. pos. & Final pos. &
+      RMSE $\theta$ & Final $|\theta|$ \\
+    & [cm] & [cm] & [cm] & [cm] & [$^\circ$] & [$^\circ$] \\
+    \midrule
+    Odometr\'ia & 6.45 & 5.72 & 12.55 & 11.77 & 1.39 & 0.97 \\
+    EKF        & 2.00 & 1.80 & 3.69 & 1.31 & 0.40 & 1.27 \\
+    \bottomrule
+  \end{tabular}
+  \caption{M\'etricas de error de posici\'on y orientaci\'on respecto del
+  ground truth para la corrida en lazo abierto de localizaci\'on. Las unidades
+  de posici\'on son cent\'imetros y las de orientaci\'on, grados.}
+  \label{tab:e3_metricas}
+\end{table}
+
+\FloatBarrier
+\subsection{Resultados y conclusiones}\label{sec:e3_resultados}
+
+La Fig.~\ref{fig:e3_trayectoria} muestra, vuelta por vuelta, que la
+estimaci\'on del EKF sigue estrechamente al ground truth, mientras que la
+odometr\'ia se aparta progresivamente en cada vuelta. La
+Fig.~\ref{fig:e3_pose_tiempo} confirma el mismo comportamiento en la
+evoluci\'on temporal de $x$, $y$ y $\theta$ durante todo el recorrido, que
+incluye el traslado inicial, las cuatro vueltas al contorno en forma de L y los
+giros en el lugar. Con la Fig.~\ref{fig:e3_errores} se evidencia dicho
+comportamiento.
+
+La Tabla~\ref{tab:e3_metricas} resume la comparaci\'on. El EKF reduce el RMSE,
+el error medio y el error m\'aximo de posici\'on entre un $69\,\%$ y un
+$71\,\%$ respecto de la odometr\'ia, y el error final de posici\'on
+aproximadamente un $89\,\%$. Esto muestra que la correcci\'on con landmarks no
+s\'olo mejora el error t\'ipico durante el recorrido, sino que evita la
+acumulaci\'on de deriva al final del mismo. En orientaci\'on, el RMSE angular
+disminuye cerca de un $71\,\%$, consistente con la correcci\'on del filtro; en
+cambio, el error angular final es aproximadamente un $31\,\%$ mayor que el
+odom\'etrico. Esta \'ultima diferencia no invalida la mejora global: ambos
+valores finales son peque\~nos y del mismo orden, mientras que el EKF reduce de
+manera sostenida el error durante el recorrido. En conjunto, la mejora
+principal se observa en posici\'on, especialmente en el cierre, y el filtro
+tambi\'en corrige la orientaci\'on durante la trayectoria aunque no garantiza
+una mejora puntual en el instante final.
+
+La suma de todos estos resultados nos permite afirmar que el EKF corrige la deriva acumulada de la odometr\'ia y mantiene
+la estimaci\'on pr\'oxima al ground truth durante todo el recorrido. La
+comparaci\'on en lazo abierto permite atribuir la diferencia al estimador y no
+al controlador.
+
+
+\section{Seguimiento de trayectorias a lazo cerrado utilizando localizaci\'on
+basada en EKF}\label{sec:ekf_lazo_cerrado}
+
+Por último integraremos la localizaci\'on basada en EKF con el seguimiento de
+trayectorias a lazo cerrado de la Secci\'on~\ref{sec:control}. Mantendremos la misma
+trayectoria cuadrada de \SI{2}{\metre} de lado, el generador de waypoints y el
+controlador con selecci\'on \emph{pursuit-based}, pero reemplazaremos la
+retroalimentación de odometría por la pose estimada por el EKF (en el controlador esto corresponde a
+\texttt{feedback\_source=ekf}). El EKF combina la predicci\'on con la odometr\'ia
+y la corrige usando los landmarks detectados por el LiDAR.
+
+En principio, se utilizarán las constantes adoptadas en los experimentos
+de lazo cerrado de la Sección~\ref{sec:e2}, $K_X=K_Y=0.4$ y
+$K_\theta=3.0$. El objetivo es evaluar el sistema completo al seguir la
+trayectoria, comparar la trayectoria efectivamente recorrida con la deseada y
+analizar si la retroalimentación con EKF mejora el seguimiento respecto de usar
+únicamente odometría.
+
+
+\subsection{Experimentos}\label{sec:e4}
+
+Para evaluar el sistema integrado se realiz\'o una corrida de seguimiento a lazo
+cerrado con el EKF como fuente de retroalimentaci\'on del controlador, sobre la
+misma trayectoria cuadrada y con las constantes adoptadas en la
+Secci\'on~\ref{sec:e2}: $K_X=K_Y=0.4$, $K_\theta=3.0$ y
+$\ell=\SI{0.1}{\metre}$. La condici\'on de parada de la
+Ec.~\eqref{eq:ctrl_stop} detuvo el robot a \SI{29.7}{\centi\metre} del origen
+seg\'un el ground truth, dentro del umbral heredado de \SI{0.3}{\metre}, por lo
+que el cierre debe interpretarse con esa tolerancia; la \'ultima estimaci\'on
+del EKF qued\'o a \SI{30.1}{\centi\metre} del origen.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.68\linewidth]{figuras/e4_trayectoria.pdf}
+  \caption{Trayectoria real (ground truth, negro), estimaci\'on del EKF (azul)
+  y trayectoria deseada (l\'inea discontinua) durante la corrida de seguimiento
+  con EKF, con $K_X=K_Y=0.4$ y $K_\theta=3.0$.}
+  \label{fig:e4_trayectoria}
+\end{figure}
+
+En la Fig.~\ref{fig:e4_trayectoria} observamos que el robot recorre el per\'imetro
+del cuadrado y que la estimaci\'on del EKF acompa\~na al ground truth durante
+todo el movimiento; las diferencias entre ambas poses se concentran en los
+cambios de tramo. Ambas trayectorias terminan cerca de \SI{30}{\centi\metre} del
+origen, en concordancia con la condici\'on de parada.
+
+Para cuantificar el seguimiento geom\'etrico se utiliza el error transversal,
+definido como la distancia m\'inima entre la posici\'on real del robot y el
+per\'imetro de la trayectoria deseada:
+\begin{equation}
+  e_\perp(t) = \min_{\bm p_d \in \mathcal{T}}
+  \left\lVert \bm p_{gt}(t) - \bm p_d \right\rVert ,
+  \label{eq:e4_cross_track}
+\end{equation}
+donde $\mathcal{T}$ es el per\'imetro del cuadrado deseado. En otras palabras,
+es la desviaci\'on perpendicular al camino de referencia en cada instante; no
+mide el retraso o adelanto a lo largo de la trayectoria, sino cu\'anto se aparta
+el robot de \'esta. El seguimiento geom\'etrico mejora respecto de la corrida
+base de la Secci\'on~\ref{sec:e2} con retroalimentaci\'on odom\'etrica y las
+mismas constantes: el RMSE del error transversal es de
+\SI{3.80}{\centi\metre} frente a \SI{4.64}{\centi\metre}, el valor medio de
+\SI{3.16}{\centi\metre} frente a \SI{3.63}{\centi\metre}, y el m\'aximo de
+\SI{8.42}{\centi\metre} frente a \SI{11.34}{\centi\metre}. El error
+transversal final tambi\'en disminuye, de \SI{7.92}{\centi\metre} a
+\SI{0.51}{\centi\metre}. La retroalimentaci\'on con el EKF no deteriora el
+control y mantiene el recorrido m\'as pr\'oximo a la referencia.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figuras/e4_errores.pdf}
+  \caption{Errores durante la corrida de seguimiento con EKF: error transversal del ground truth
+  respecto de la trayectoria deseada (arriba), error de posici\'on de
+  odometr\'ia y EKF contra ground truth (centro), y error angular absoluto de
+  odometr\'ia y EKF contra ground truth (abajo).}
+  \label{fig:e4_errores}
+\end{figure}
+
+La Fig.~\ref{fig:e4_errores} presenta el error transversal y la comparaci\'on
+entre odometr\'ia y EKF dentro de la misma corrida. El error transversal crece
+a medida que el robot avanza por cada lado del cuadrado y disminuye al cambiar
+de tramo, con los m\'aximos en las esquinas. En localizaci\'on, el EKF reduce
+el RMSE de posici\'on de \SI{8.94}{\centi\metre} a \SI{5.78}{\centi\metre}
+(aproximadamente $35\,\%$) y el RMSE angular de $3.91^\circ$ a
+$1.33^\circ$ (aproximadamente $66\,\%$) respecto de la odometr\'ia.
+Conceptualmente, la odometr\'ia integra los errores de los encoders y acumula
+deriva, mientras que el EKF contrasta la predicci\'on con los landmarks
+detectados por el LiDAR y corrige la pose y, debido a eso, el error se mantiene
+acotado y el error final de posici\'on se reduce de \SI{13.97}{\centi\metre} a
+\SI{0.42}{\centi\metre} (y el angular final de $7.14^\circ$ a
+$0.10^\circ$).
+
+La covarianza representa la incertidumbre del filtro sobre la pose estimada:
+durante la predicci\'on tiende a crecer y, cuando el robot observa landmarks,
+la correcci\'on la reduce. En esta corrida el semieje mayor tiene un valor
+mediano de \SI{12.9}{\centi\metre} y final de \SI{15.6}{\centi\metre}; se
+observan picos transitorios en los cambios de tramo, con un m\'aximo de
+\SI{131.9}{\centi\metre} a los \SI{94.8}{\second} del inicio del movimiento,
+que luego disminuyen al retomar las correcciones.
+
+\subsection{Resultados y conclusiones}\label{sec:e4_resultados}
+
+En conjunto, la corrida de seguimiento con EKF muestra que el filtro puede
+cerrar el lazo de control y mejorar el desempe\~no frente a la
+odometría pura con las mismas constantes: el RMSE del error transversal baja de
+\SI{4.64}{\centi\metre} a \SI{3.80}{\centi\metre}, el RMSE de posici\'on
+respecto del ground truth lo hace de \SI{8.94}{\centi\metre} a
+\SI{5.78}{\centi\metre}, el RMSE angular de $3.91^\circ$ a $1.33^\circ$ y el
+error final de posici\'on de \SI{13.97}{\centi\metre} a
+\SI{0.42}{\centi\metre}. La incertidumbre se mantiene acotada en la mayor
+parte del recorrido, salvo picos transitorios en los cambios de tramo. La
+mejora de localizaci\'on es consistente con el funcionamiento del filtro, que
+corrige la deriva odom\'etrica con informaci\'on externa. Estos resultados
+corresponden a una \'unica corrida con las constantes adoptadas en la
+Secci\'on~\ref{sec:e2}.
+
+\section{Sistema desarrollado}\label{sec:sistema}
+
+El sistema implementado se organiza en los paquetes y componentes de la
+Tabla~\ref{tab:sistema_nodos}.
+
+\subsection{Nodos y componentes}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}
+      >{\raggedright\arraybackslash}p{4.0cm}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Paquete & Nodo / componente & Funci\'on \\
+    \midrule
+    \texttt{ejercicio\_1} & \texttt{pioneer\_odometry\_node} &
+      Cinem\'atica inversa, comando de ruedas y odometr\'ia a partir de los
+      encoders. \\
+    \texttt{lazo\_abierto} & \texttt{trajectory\_generator} &
+      Genera la trayectoria de referencia a partir de waypoints. \\
+    \texttt{lazo\_abierto} & \texttt{trajectory\_follower} &
+      Seguimiento de la trayectoria en lazo abierto. \\
+    \texttt{lazo\_cerrado} & \texttt{trajectory\_follower\_cl} &
+      Seguimiento en lazo cerrado con retroalimentaci\'on odom\'etrica o del
+      EKF. \\
+    \texttt{imu\_laser} & \texttt{landmark\_detector} &
+      Detecci\'on de landmarks a partir del escaneo LiDAR; se ejecuta tambi\'en
+      como instancia de ground truth. \\
+    \texttt{robmovil\_ekf} & \texttt{localizer} &
+      EKF que fusiona odometr\'ia y landmarks y publica la pose estimada. \\
+    \texttt{Experimentos} & \texttt{state\_logger.py} &
+      Registro de comandos, poses, ground truth, EKF y covarianza en CSV. \\
+    \texttt{Experimentos} & \texttt{run\_cmd\_sequence.py} &
+      Secuencia de comandos para la prueba de lazo abierto. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Paquetes, nodos y componentes implementados.}
+  \label{tab:sistema_nodos}
+\end{table}
+
+\subsection{T\'opicos y tipos de mensajes}
+
+La Tabla~\ref{tab:sistema_topicos} resume los t\'opicos principales que
+comunican a los nodos implementados, el tipo de mensaje correspondiente y su
+uso dentro del sistema.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}
+      >{\raggedright\arraybackslash}p{3.9cm}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    T\'opico & Tipo de mensaje & Uso en el sistema \\
+    \midrule
+    \texttt{/robot/cmd\_vel} &
+      \texttt{geometry\_\allowbreak msgs/\allowbreak msg/\allowbreak Twist} &
+      Comando de velocidad holon\'omica en el marco del robot; entrada de
+      \texttt{pioneer\_odometry} y salida de los controladores de seguimiento y
+      de \texttt{run\_cmd\_sequence.py}. \\
+    \texttt{/robot/\allowbreak front\_\allowbreak left\_\allowbreak wheel/\allowbreak cmd\_\allowbreak vel} &
+      \texttt{std\_msgs/\allowbreak msg/\allowbreak Float64} &
+      Consigna de velocidad angular de la rueda delantera izquierda (FL),
+      generada por la cinem\'atica inversa de \texttt{pioneer\_odometry}. \\
+    \texttt{/robot/\allowbreak front\_\allowbreak right\_\allowbreak wheel/\allowbreak cmd\_\allowbreak vel} &
+      \texttt{std\_msgs/\allowbreak msg/\allowbreak Float64} &
+      Consigna de velocidad angular de la rueda delantera derecha (FR),
+      generada por la cinem\'atica inversa de \texttt{pioneer\_odometry}. \\
+    \texttt{/robot/\allowbreak rear\_\allowbreak left\_\allowbreak wheel/\allowbreak cmd\_\allowbreak vel} &
+      \texttt{std\_msgs/\allowbreak msg/\allowbreak Float64} &
+      Consigna de velocidad angular de la rueda trasera izquierda (RL),
+      generada por la cinem\'atica inversa de \texttt{pioneer\_odometry}. \\
+    \texttt{/robot/\allowbreak rear\_\allowbreak right\_\allowbreak wheel/\allowbreak cmd\_\allowbreak vel} &
+      \texttt{std\_msgs/\allowbreak msg/\allowbreak Float64} &
+      Consigna de velocidad angular de la rueda trasera derecha (RR),
+      generada por la cinem\'atica inversa de \texttt{pioneer\_odometry}. \\
+    \texttt{/robot/encoders} &
+      \texttt{robmovil\_\allowbreak msgs/\allowbreak msg/\allowbreak MultiEncoderTicks} &
+      Ticks absolutos de las cuatro ruedas; entrada de
+      \texttt{pioneer\_odometry} para estimar la odometr\'ia. \\
+    \texttt{/robot/odometry} &
+      \texttt{nav\_msgs/\allowbreak msg/\allowbreak Odometry} &
+      Pose y velocidad estimadas por odometr\'ia; realimentaci\'on de
+      \texttt{trajectory\_follower\_cl} en modo odometr\'ia, entrada de
+      predicci\'on de \texttt{localizer} y dato registrado en los CSV. \\
+    \texttt{/robot/trajectory} &
+      \texttt{robmovil\_\allowbreak msgs/\allowbreak msg/\allowbreak Trajectory} &
+      Trayectoria de referencia generada por \texttt{trajectory\_generator};
+      la consumen \texttt{trajectory\_follower} y
+      \texttt{trajectory\_follower\_cl} para calcular los comandos. \\
+    \texttt{/ground\_\allowbreak truth/\allowbreak target\_\allowbreak path} &
+      \texttt{nav\_msgs/\allowbreak msg/\allowbreak Path} &
+      Poses de la trayectoria deseada para visualizaci\'on en RViz; publicada
+      por \texttt{trajectory\_generator}. \\
+    \texttt{/goal\_pose} &
+      \texttt{geometry\_\allowbreak msgs/\allowbreak msg/\allowbreak PoseStamped} &
+      Pose objetivo activa publicada por \texttt{trajectory\_follower\_cl};
+      se registra y se visualiza en RViz. \\
+    \texttt{/robot/\allowbreak front\_\allowbreak laser/\allowbreak scan} &
+      \texttt{sensor\_\allowbreak msgs/\allowbreak msg/\allowbreak LaserScan} &
+      Escaneo LiDAR de entrada a las instancias de
+      \texttt{landmark\_detector}. \\
+    \texttt{/landmarks} &
+      \texttt{robmovil\_\allowbreak msgs/\allowbreak msg/\allowbreak LandmarkArray} &
+      Landmarks detectados en coordenadas polares; entrada de correcci\'on de
+      \texttt{localizer}. La instancia de ground truth los publica en
+      \texttt{/landmarks/groundtruth}. \\
+    \texttt{/landmarks\_\allowbreak pointcloud} &
+      \texttt{sensor\_\allowbreak msgs/\allowbreak msg/\allowbreak PointCloud} &
+      Puntos representativos de los landmarks para visualizaci\'on en RViz; la
+      instancia de ground truth los publica en
+      \texttt{/landmarks\_\allowbreak pointcloud/\allowbreak groundtruth}. \\
+    \texttt{/pose} &
+      \texttt{geometry\_\allowbreak msgs/\allowbreak msg/\allowbreak PoseWith\allowbreak Covariance\allowbreak Stamped} &
+      Pose estimada por el EKF con su covarianza; realimentaci\'on de
+      \texttt{trajectory\_follower\_cl} cuando
+      \texttt{feedback\_source=ekf}, adem\'as de registro y visualizaci\'on. \\
+    \texttt{/robot/\allowbreak ground\_\allowbreak truth} &
+      \texttt{nav\_msgs/\allowbreak msg/\allowbreak Odometry} &
+      Pose real provista por la simulaci\'on; referencia para evaluaci\'on,
+      registro y comparaci\'on con la odometr\'ia y el EKF. \\
+    \texttt{/tf} y \texttt{/tf\_static} &
+      \texttt{tf2\_\allowbreak msgs/\allowbreak msg/\allowbreak TFMessage} &
+      Transformaciones entre marcos
+      (\texttt{odom}$\rightarrow$\texttt{base\_link},
+      \texttt{odom}$\rightarrow$\texttt{base\_link\_ekf} y
+      \texttt{base\_link}$\rightarrow$\texttt{laser}) usadas por
+      detecci\'on, localizaci\'on, control y RViz. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{T\'opicos principales del sistema desarrollado y su uso.}
+  \label{tab:sistema_topicos}
+\end{table}
+
+No se listan los t\'opicos auxiliares generados por ROS 2, RViz o CoppeliaSim
+que no forman parte directa de la comunicaci\'on entre los nodos implementados.
+
+\subsection{Ejecuci\'on}
+
+Los ejercicios parten de abrir la escena
+\texttt{ArchivosCoppeliaRviz/omni\_ekf.ttt} en CoppeliaSim.
+El registro de datos
+se realiza con \texttt{state\_logger.py}, que se inicia antes de pulsar Play
+salvo en las corridas con EKF, donde se inicia despu\'es de esperar el mensaje
+\texttt{Creating map}. El nodo de odometr\'ia
+(\texttt{ejercicio\_1/pioneer\_odometry\_node}) se inicia expl\'icitamente en
+el lazo abierto; en el seguimiento con odometr\'ia lo incluye el launch de lazo
+cerrado y en las corridas con EKF forma parte del stack
+\texttt{robmovil\_ekf}.
+
+\begin{itemize}[leftmargin=1.2cm]
+  \item \textbf{Lazo abierto.} Este experimento no usa el controlador, pero
+        requiere el nodo de odometr\'ia para traducir los comandos de velocidad
+        a consignas de las cuatro ruedas y estimar la pose; sin \'el los
+        comandos no llegan a los actuadores. Iniciar el registro, la odometr\'ia
+        y la secuencia de comandos y luego pulsar Play:
+        \begin{verbatim}
+python3 /root/ros2_ws/src/robotica/Experimentos/scripts/state_logger.py \
+  --out state.csv
+ros2 run ejercicio_1 pioneer_odometry_node \
+  --ros-args -p use_sim_time:=true
+python3 \
+  /root/ros2_ws/src/robotica/Experimentos/scripts/run_cmd_sequence.py \
+  --sequence velocidades --ros-args -p use_sim_time:=true
+        \end{verbatim}
+
+  \item \textbf{Seguimiento con odometr\'ia.} Iniciar el registro, pulsar Play
+        y lanzar el controlador:
+        \begin{verbatim}
+python3 /root/ros2_ws/src/robotica/Experimentos/scripts/state_logger.py \
+  --out state.csv
+ros2 launch lazo_cerrado lazo_cerrado.launch.py \
+  KX:=0.4 KY:=0.4 KTH:=3.0 lookahead:=0.1 \
+  feedback_source:=odometry path:=poses_vs_goal.csv
+        \end{verbatim}
+        Las ganancias \texttt{KX}, \texttt{KY} y \texttt{KTH} se ajustan seg\'un
+        la corrida.
+
+  \item \textbf{Localizaci\'on con EKF.} Lanzar el stack con la simulaci\'on
+        detenida, pulsar Play y esperar \texttt{Creating map}; luego iniciar el
+        registro y la secuencia de velocidades constantes:
+        \begin{verbatim}
+ros2 launch robmovil_ekf robmovil_ekf.launch.py
+python3 /root/ros2_ws/src/robotica/Experimentos/scripts/state_logger.py \
+  --out state.csv --ros-args -p use_sim_time:=true
+python3 \
+  /root/ros2_ws/src/robotica/Experimentos/scripts/run_cmd_sequence.py \
+  --sequence e3_localizacion --ros-args -p use_sim_time:=true
+        \end{verbatim}
+
+  \item \textbf{Seguimiento con EKF.} Lanzar el stack del EKF con la
+        simulaci\'on detenida, pulsar Play y esperar \texttt{Creating map};
+        luego iniciar el registro y el controlador con
+        \texttt{start\_odometry:=\allowbreak false}:
+        \begin{verbatim}
+ros2 launch robmovil_ekf robmovil_ekf.launch.py
+python3 /root/ros2_ws/src/robotica/Experimentos/scripts/state_logger.py \
+  --out state.csv
+ros2 launch lazo_cerrado lazo_cerrado.launch.py \
+  start_odometry:=false feedback_source:=ekf \
+  KX:=0.4 KY:=0.4 KTH:=3.0 lookahead:=0.1 \
+  path:=poses_vs_goal_ekf.csv
+        \end{verbatim}
+\end{itemize}
+
+\section{Conclusiones}\label{sec:conclusiones}
+
+El desarrollo de este trabajo nos permiti\'o completar e integrar el sistema de navegación sobre un robot holonómico, desde la caracterizaci\'on cinem\'atica de la
+plataforma hasta la integraci\'on de un filtro de Kalman extendido en el lazo
+de control.
+
+La primera etapa mostr\'o que el modelo cinem\'atico y la odometr\'ia son una
+aproximaci\'on consistente del movimiento real, pero tambi\'en que la
+estimaci\'on odom\'etrica es inherentemente acumulativa en un entorno no ideal. La comparaci\'on
+entre consignas y velocidades medidas permiti\'o detectar diferencias
+sistem\'aticas atribuibles a la calibraci\'on y a las condiciones de
+simulaci\'on, y dej\'o claro que la odometr\'ia no puede sostener por s\'i sola
+una localizaci\'on prolongada. Esto se debe a una consecuencia estructural propia de integrar mediciones de manera incremental sin incluir una referencia externa.
+
+En el control, la arquitectura proporcional por grado de libertad y la
+selecci\'on del objetivo por persecuci\'on aprovecharon la holonom\'ia del
+robot para desacoplar el movimiento en el plano. El ajuste de las constantes
+del controlador revel\'o un compromiso entre rapidez y fidelidad geom\'etrica:
+las ganancias lineales
+altas acortan el recorrido pero amplifican el apartamiento del contorno
+deseado.
+
+La incorporaci\'on de landmarks detectados por LiDAR y del EKF aport\'o la
+referencia externa que faltaba. Al contrastar la deriva creciente de la odometría con la salida del filtro, se vio que el EKF achica el error en cada instante y, sobre todo, frena su acumulación a medida que el robot avanza. Al usar esa estimaci\'on como
+retroalimentaci\'on del lazo cerrado, la mejora en localizaci\'on se tradujo en
+un mejor seguimiento, m\'as fiel, lo que confirma que la calidad del control depende
+estrechamente de la calidad de la pose estimada.
+
+En t\'erminos de validez para entornos más reales, entendemos que si bien los resultados
+obtenidos respaldan un correcto funcionamiento del sistema, aún no son
+garant\'ia de generalizaci\'on a otros escenarios. Se trabaj\'o con una corrida
+por configuraci\'on, un recorrido acotado y un entorno simulado con
+condiciones controladas. Como trabajo futuro creemos que sería buena idea repetir la experimentación con mayor rigurosidad para calibrar los valores del filtro, representar
+la incertidumbre de los landmarks con una asociaci\'on m\'as robusta, probar
+trayectorias m\'as variadas y prolongadas, y explicitar en el ajuste del
+controlador el compromiso entre precisi\'on y tiempo de recorrido.
+
+\begin{thebibliography}{1}
+
+\bibitem{mecanum2015}
+Hamid Taheri, Bing Qiao, and Nurallah Ghaeminezhad.
+\newblock Kinematic model of a four mecanum wheeled mobile robot.
+\newblock \emph{International Journal of Computer Applications}, 113(3):6--9,
+  March 2015.
+
+\end{thebibliography}
 
 \end{document}

@@ -139,7 +139,7 @@ bool KinematicPositionController::control(const rclcpp::Time &t, double &vx, dou
   return true;
 }
 
-/* Funcion auxiliar para calcular la distancia euclidea */
+/* Funcion auxiliar para calcular la distancia euclidiana */
 double dist2(double x0, double y0, double x1, double y1)
 {
   return sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));

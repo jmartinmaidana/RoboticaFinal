@@ -32,7 +32,7 @@ FIELDS = [
     "gt_x", "gt_y", "gt_theta",
     "gt_vx", "gt_vy", "gt_w",
     "ekf_x", "ekf_y", "ekf_theta",
-    "cov_xx", "cov_yy", "cov_tt",
+    "cov_xx", "cov_xy", "cov_yy", "cov_tt",
 ]
 
 
@@ -102,6 +102,7 @@ class StateLogger(Node):
         )
         cov = msg.pose.covariance
         self.values["cov_xx"] = cov[0]
+        self.values["cov_xy"] = cov[1]
         self.values["cov_yy"] = cov[7]
         self.values["cov_tt"] = cov[35]
 

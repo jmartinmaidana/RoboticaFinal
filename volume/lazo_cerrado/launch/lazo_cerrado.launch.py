@@ -1,5 +1,6 @@
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
+from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
@@ -12,6 +13,7 @@ def generate_launch_description():
     lookahead = LaunchConfiguration('lookahead')
     feedback_source = LaunchConfiguration('feedback_source')
     log_path = LaunchConfiguration('path')
+    start_odometry = LaunchConfiguration('start_odometry')
 
     return LaunchDescription([
         DeclareLaunchArgument('KX', default_value='0.4'),
@@ -20,6 +22,7 @@ def generate_launch_description():
         DeclareLaunchArgument('lookahead', default_value='0.1'),
         DeclareLaunchArgument('feedback_source', default_value='odometry'),
         DeclareLaunchArgument('path', default_value='poses_vs_goal.csv'),
+        DeclareLaunchArgument('start_odometry', default_value='true'),
 
 
         Node(
@@ -27,7 +30,8 @@ def generate_launch_description():
             executable="pioneer_odometry_node",
             name="pioneer_odometry",
             output="screen",
-            parameters=[{'use_sim_time': True}]
+            parameters=[{'use_sim_time': True}],
+            condition=IfCondition(start_odometry)
         ),
 
         Node(
@@ -71,14 +75,6 @@ def generate_launch_description():
                 ]
                 }
             ],
-        ),
-	# Note: each waypoint must have 4 values: time(sec), position_x(m), position_y(m), orientation(rad)
-        Node(
-            package="lazo_cerrado",
-            executable="logger",
-            name="logger",
-            output="screen",
-            parameters=[{'use_sim_time': True}]
         ),
     ])
 
